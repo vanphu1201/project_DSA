@@ -1,0 +1,74 @@
+{
+  "classes": [
+    {
+      "maLop": "IT001.O11",
+      "maMon": "IT001",
+      "tenMon": "Nhap mon lap trinh",
+      "giangVien": "Nguyen Van A",
+      "maKhoa": "CNTT",
+      "tinChi": 4,
+      "siSo": 2,
+      "chiTieu": 2,
+      "trangThai": "OPEN",
+      "lichHoc": [
+        { "thu": 2, "tietBatDau": 1, "tietKetThuc": 3 }
+      ]
+    },
+    {
+      "maLop": "IT001.O12",
+      "maMon": "IT001",
+      "tenMon": "Nhap mon lap trinh",
+      "giangVien": "Tran Thi B",
+      "maKhoa": "CNTT",
+      "tinChi": 4,
+      "siSo": 1,
+      "chiTieu": 3,
+      "trangThai": "OPEN",
+      "lichHoc": [
+        { "thu": 4, "tietBatDau": 1, "tietKetThuc": 3 }
+      ]
+    },
+    {
+      "maLop": "IT003.O11",
+      "maMon": "IT003",
+      "tenMon": "Cau truc du lieu va giai thuat",
+      "giangVien": "Le Van C",
+      "maKhoa": "CNTT",
+      "tinChi": 4,
+      "siSo": 1,
+      "chiTieu": 2,
+      "trangThai": "OPEN",
+      "lichHoc": [
+        { "thu": 3, "tietBatDau": 4, "tietKetThuc": 6 }
+      ]
+    },
+    {
+      "maLop": "SE101.O11",
+      "maMon": "SE101",
+      "tenMon": "Nhap mon cong nghe phan mem",
+      "giangVien": "Pham Van D",
+      "maKhoa": "KTPM",
+      "tinChi": 3,
+      "siSo": 2,
+      "chiTieu": 2,
+      "trangThai": "CLOSED",
+      "lichHoc": [
+        { "thu": 5, "tietBatDau": 7, "tietKetThuc": 9 }
+      ]
+    },
+    {
+      "maLop": "MA001.O11",
+      "maMon": "MA001",
+      "tenMon": "Giai tich 1",
+      "giangVien": "Hoang Thi E",
+      "maKhoa": "TOAN",
+      "tinChi": 3,
+      "siSo": 0,
+      "chiTieu": 2,
+      "trangThai": "OPEN",
+      "lichHoc": [
+        { "thu": 6, "tietBatDau": 1, "tietKetThuc": 3 }
+      ]
+    }
+  ]
+}

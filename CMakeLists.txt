@@ -1,0 +1,77 @@
+cmake_minimum_required(VERSION 3.16)
+project(CourseRegistration VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(course_registration_core STATIC
+    # Structures
+    src/core/structures/IndexedMaxHeap.cpp
+    src/core/structures/Trie.cpp
+    src/core/structures/UnionFind.cpp
+
+    # Repositories
+    src/core/repositories/CourseStore.cpp
+    src/core/repositories/StudentStore.cpp
+    src/core/repositories/CurriculumStore.cpp
+
+    # Modules
+    src/core/modules/CourseLookup.cpp
+    src/core/modules/Waitlist.cpp
+    src/core/modules/CourseRangeIndex.cpp
+    src/core/modules/CourseGroupIndex.cpp
+    src/core/modules/EligibilityChecker.cpp
+    src/core/modules/ScheduleBitmask.cpp
+    src/core/modules/OverloadManager.cpp
+    src/core/modules/AlternativeSuggestion.cpp
+    src/core/modules/PrefixSearch.cpp
+    src/core/modules/EquivalenceManager.cpp
+    src/core/modules/OperationLog.cpp
+
+    # Coordinator
+    src/core/coordinator/Registration.cpp
+    src/core/coordinator/CourseAdministration.cpp
+    src/core/coordinator/CapacityManagement.cpp
+    src/core/coordinator/BulkLoader.cpp
+
+    # Persistence & Presentation
+    src/persistence/JsonLoader.cpp
+    src/persistence/JsonWriter.cpp
+    src/presentation/CliApp.cpp
+)
+
+target_include_directories(course_registration_core
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+if(MSVC)
+    target_compile_options(course_registration_core PRIVATE /W4)
+else()
+    target_compile_options(course_registration_core PRIVATE -Wall -Wextra)
+endif()
+
+add_executable(course_registration
+    src/main.cpp
+)
+target_link_libraries(course_registration PRIVATE course_registration_core)
+
+add_executable(course_registration_bench
+    benchmark/benchmark_main.cpp
+)
+target_link_libraries(course_registration_bench PRIVATE course_registration_core)
+
+enable_testing()
+
+add_executable(test_unit_smoke
+    tests/unit/test_smoke.cpp
+)
+target_link_libraries(test_unit_smoke PRIVATE course_registration_core)
+add_test(NAME UnitSmokeTest COMMAND test_unit_smoke)
+
+add_executable(test_integration_smoke
+    tests/integration/test_integration_smoke.cpp
+)
+target_link_libraries(test_integration_smoke PRIVATE course_registration_core)
+add_test(NAME IntegrationSmokeTest COMMAND test_integration_smoke)

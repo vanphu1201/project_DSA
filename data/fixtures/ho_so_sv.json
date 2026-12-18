@@ -1,0 +1,33 @@
+{
+  "students": [
+    {
+      "mssv": "23520001",
+      "hoTen": "Nguyen Minh An",
+      "maNganh": "CNTT",
+      "monDaDat": ["MA001"],
+      "lopChinhThuc": ["IT001.O11"],
+      "lopDangCho": [],
+      "gioiHanTinChi": 20
+    },
+    {
+      "mssv": "23520002",
+      "hoTen": "Le Hoang Binh",
+      "maNganh": "CNTT",
+      "monDaDat": [],
+      "lopChinhThuc": ["IT001.O11", "IT003.O11"],
+      "lopDangCho": [],
+      "gioiHanTinChi": 20
+    },
+    {
+      "mssv": "23520003",
+      "hoTen": "Tran Thu Cuc",
+      "maNganh": "KTPM",
+      "monDaDat": [],
+      "lopChinhThuc": ["IT001.O12", "SE101.O11"],
+      "lopDangCho": [
+        { "maLop": "IT001.O11", "thoiDiemGhiDanh": "2026-12-18T08:00:00" }
+      ],
+      "gioiHanTinChi": 20
+    }
+  ]
+}

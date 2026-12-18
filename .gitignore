@@ -1,0 +1,25 @@
+# Build artifacts
+build/
+cmake-build-*/
+*.exe
+*.o
+*.obj
+*.out
+*.pdb
+*.ilk
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+
+# IDE & OS
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated runtime outputs (keep .gitkeep)
+data/output/*.json
+!data/output/.gitkeep

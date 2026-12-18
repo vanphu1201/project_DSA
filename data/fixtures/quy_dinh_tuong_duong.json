@@ -1,0 +1,6 @@
+{
+  "equivalences": [
+    { "maMonA": "IT001", "maMonB": "CSC101" },
+    { "maMonA": "MA001", "maMonB": "MAT101" }
+  ]
+}

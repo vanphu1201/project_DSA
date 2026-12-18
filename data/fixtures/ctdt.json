@@ -1,0 +1,12 @@
+{
+  "curricula": [
+    {
+      "maNganh": "CNTT",
+      "maMonList": ["IT001", "IT002", "IT003", "IT004", "MA001"]
+    },
+    {
+      "maNganh": "KTPM",
+      "maMonList": ["IT001", "IT003", "SE101", "SE102", "MA001"]
+    }
+  ]
+}

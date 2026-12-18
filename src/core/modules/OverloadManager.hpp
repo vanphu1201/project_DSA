@@ -1,0 +1,23 @@
+#pragma once
+
+// Owner: Nguyễn Xuân Đồng (DON-01, DON-02, DON-03 — MC2b)
+
+#include <cstddef>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace dsa {
+
+class OverloadManager {
+public:
+    OverloadManager() = default;
+    ~OverloadManager() = default;
+
+    std::string getMostOverloaded() const;
+    void upsertOrUpdate(const std::string& maLop, std::size_t waitlistSize);
+    bool removeClass(const std::string& maLop);
+    std::vector<std::pair<std::string, std::size_t>> getActiveWaitlistClasses(std::size_t limit) const;
+};
+
+}  // namespace dsa
