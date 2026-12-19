@@ -1,50 +1,80 @@
-# Schema Dữ liệu & Chuẩn JSON (Data Schema)
+# DATA SCHEMA — Hệ thống Đăng ký Học phần (D3 / HUY-04)
 
-> **Người tổng hợp:** Trần Gia Huy (phối hợp Trần Văn Phú, Cao Chí Tường và chủ sở hữu từng module).  
-> Bản ghi dùng chung được khai báo tại [include/core/models/Types.h](../include/core/models/Types.h).
+> Chuẩn định dạng JSON thống nhất giữa tầng **Persistence** (`JsonLoader`, `JsonWriter`) và tầng **DSA Core** (`BulkLoader`, `RegistrationSystem`).  
+> Mã hóa: **UTF-8** (parser tự bỏ qua UTF-8 BOM nếu có).  
+> Nguyên tắc lưu trữ: **không lưu** con trỏ (`Waitlist*`, `WaitlistNode*`), chỉ số Heap (`idx_ptr`), cây Trie hay bitmask `tkb[7]`. Các cấu trúc phụ được dựng lại trong RAM khi nạp dữ liệu.
 
-## 1. Bản ghi nghiệp vụ trong RAM
+---
 
-| Bản ghi | Trường tối thiểu / kiểu dự kiến | Quyền sở hữu |
-| :--- | :--- | :--- |
-| `LopHocPhan` | `maLop`, `maMon`, `tenMon`, `giangVien`, `maKhoa` (`string`); `tinChi`, `siSo`, `chiTieu` (`int`); `lichHoc` (`vector<KhungGioHoc>`); `trangThai` (`OPEN`/`CLOSED`); `waitlistSize` (`size_t`); `waitlist` (`Waitlist*`); `enrolledStudents` (`vector<string>`). | Cấp phát & giải phóng duy nhất bởi MC1 (`CourseStore`). |
-| `HoSoSinhVien` | `mssv`, `hoTen`, `maNganh` (`string`); `monDaDat`, `lopChinhThuc` (`vector<string>`); `lopDangCho` (`vector<WaitlistRegistration>`); `tongTinChi`, `gioiHanTinChi` (`int`); `tkb` (`std::array<std::uint16_t, 7>`). | Quản lý bởi `StudentStore` (Tường). |
-| `KhungGioHoc` | `thu` (`int`), `tietBatDau` (`int`), `tietKetThuc` (`int`). | Dùng chung; chờ chốt miền thứ/tiết & quy ước bit 16-bit. |
-| `WaitlistNode` | `mssv` (`string`), `thoiDiemGhiDanh` (`string`), `prev`, `next` (`WaitlistNode*`). | Do `Waitlist` (YC1 - Phú) sở hữu. |
-| `QuyDinhTuongDuong` | `maMonA`, `maMonB` (`string`). | Giữ cặp quy định gốc để xuất JSON (Huy). |
-| `OperationResult` / `OperationLogEntry` | Kết quả (`ok`, `code`, `message`) và nhật ký (`actionType`, `relatedId`, `timestamp`, `status`, `detail`). | `OperationLog` (Huy). |
+## 1. Bốn tệp JSON đầu vào (Input)
 
-## 2. Quy chuẩn tệp JSON nhập và xuất (Mục 7.5.2 D3)
+### 1.1. `ctdt.json` — Chương trình đào tạo (chỉ đọc trong phiên)
+- Khóa gốc: `"curricula"` (`array<object>`, bắt buộc).
 
-JSON **không** lưu con trỏ, node DLL, cấu trúc Heap hay Trie; khi nạp lại, toàn bộ chỉ mục phụ được dựng lại từ dữ liệu gốc.
+| Trường | Kiểu | Bắt buộc | Ràng buộc / Ghi chú |
+| --- | --- | :---: | --- |
+| `maNganh` | `string` | Có | Không rỗng |
+| `maMonList` | `array<string>` | Có | Mỗi phần tử là mã môn không rỗng |
 
-| Chiều | Tên tệp | Nội dung |
-| :--- | :--- | :--- |
-| Input | `data/input/ctdt.json` | `MaNganh` và danh sách `MaMon` trong CTĐT. |
-| Input | `data/input/lop_hoc_phan.json` | Danh mục lớp, chỉ tiêu, sĩ số, lịch, trạng thái. |
-| Input | `data/input/ho_so_sv.json` | Hồ sơ sinh viên, lớp chính thức, lớp chờ kèm thời điểm. |
-| Input | `data/input/quy_dinh_tuong_duong.json` | Các cặp `MaMon` tương đương. |
-| Output | `data/output/lop_hoc_phan_cap_nhat.json` | Danh mục lớp trạng thái cuối phiên. |
-| Output | `data/output/ho_so_sv_cap_nhat.json` | Hồ sơ sinh viên cập nhật. |
-| Output | `data/output/tuong_duong_cap_nhat.json` | Cặp quy định tương đương hiện hành. |
-| Output | `data/output/trang_thai_dang_ky.json` | Đăng ký chính thức, chờ và hủy phát sinh. |
-| Output | `data/output/nhat_ky_thao_tac.json` | Nhật ký giao dịch theo thứ tự thực hiện. |
+### 1.2. `lop_hoc_phan.json` — Danh mục lớp học phần
+- Khóa gốc: `"classes"` (`array<object>`, bắt buộc).
 
-## 3. Năm bước Bulk Load trong Core (Huy điều phối)
+| Trường | Kiểu | Bắt buộc | Ràng buộc / Ghi chú |
+| --- | --- | :---: | --- |
+| `maLop` | `string` | Có | Không rỗng, định danh lớp |
+| `maMon` | `string` | Có | Không rỗng |
+| `tenMon` | `string` | Có | Cho phép rỗng |
+| `giangVien` | `string` | Có | Cho phép rỗng |
+| `maKhoa` | `string` | Có | Cho phép rỗng |
+| `tinChi` | `int` | Có | `>= 1` |
+| `siSo` | `int` | Có | `>= 0` |
+| `chiTieu` | `int` | Có | `>= 0` |
+| `trangThai` | `string` | Có | Chỉ nhận `"OPEN"` hoặc `"CLOSED"` |
+| `lichHoc` | `array<object>` | Có | Mảng khung giờ (`thu`: `1..8`, `tietBatDau`: `>= 1`, `tietKetThuc`: `>= tietBatDau`) |
 
-1. Ước lượng `N`, `V`, số hồ sơ, lượt chờ; gọi `reserve` các `HashTable` (Phú / Huy).
-2. Nạp CTĐT, tập mã môn hợp lệ, quy định tương đương, khởi tạo DSU (Tường / Huy).
-3. Nạp lớp gốc vào MC1 (`CourseStore`); gắn chỉ mục MC2a, nhóm `MaMon`, khung Trie (Phú / Tường / Công).
-4. Nạp hồ sơ sinh viên, chốt danh sách chính thức / sĩ số / tín chỉ / TKB; cập nhật khả dụng Trie (Phú / Tường / Công).
-5. Gom lượt chờ theo `MaLop`, sắp FIFO theo thời điểm và quy tắc đồng hạng; dựng Waitlist, sau đó dựng Heap bằng **Floyd Build-Heap** (Phú / Đồng).
+### 1.3. `ho_so_sv.json` — Hồ sơ sinh viên (kèm đăng ký & danh sách chờ)
+- Khóa gốc: `"students"` (`array<object>`, bắt buộc).  
+- Không có tệp waitlist đầu vào riêng; mọi lượt chờ nằm trong `lopDangCho`.
 
-## 4. Danh sách quyết định cần cả nhóm chốt (Không tự ý đặt thêm)
+| Trường | Kiểu | Bắt buộc | Ràng buộc / Ghi chú |
+| --- | --- | :---: | --- |
+| `mssv` | `string` | Có | Không rỗng |
+| `hoTen` | `string` | Có | Cho phép rỗng |
+| `maNganh` | `string` | Có | Không rỗng |
+| `monDaDat` | `array<string>` | Có | Phần tử không rỗng |
+| `lopChinhThuc` | `array<string>` | Có | Phần tử không rỗng |
+| `lopDangCho` | `array<object>` | Có | Mỗi phần tử gồm `maLop` (`string`, không rỗng) và `thoiDiemGhiDanh` (`string`, không rỗng, khuyến nghị ISO 8601 như `"2026-12-18T08:00:00"`) |
+| `tongTinChi` | `int` | Không | `>= 0`; nếu thiếu sẽ do `BulkLoader` tính lại |
+| `gioiHanTinChi` | `int` | Có | `>= 0` |
 
-Trước khi viết logic xử lý liên module, cả nhóm cần thống nhất rõ các điểm sau:
-- [ ] Miền giá trị ngày/tiết của `KhungGioHoc` và quy ước ánh xạ bitmask 16-bit (`uint16_t tkb[7]`).
-- [ ] Giới hạn tín chỉ mặc định (`gioiHanTinChi`), danh sách trường JSON bắt buộc và cách xử lý dữ liệu lỗi.
-- [ ] Liên kết đăng ký chính thức hai chiều (`LopHocPhan <-> HoSoSinhVien`), nguồn sĩ số chuẩn khi `si_so` khai báo trong JSON không khớp danh sách đăng ký chính thức.
-- [ ] Quy tắc đồng hạng FIFO khi hai lượt chờ có cùng `thoi_diem_ghi_danh` lúc Bulk Load.
-- [ ] Nguồn mã `MaMon` hợp lệ (CTĐT / danh mục môn), cơ chế phát hiện và ghi log xung đột lịch sử khi thêm quy định tương đương mới giữa phiên, quy chuẩn lưu cặp quy định gốc.
-- [ ] Thống nhất giữ phạm vi `YC4` cùng `MaMon` theo D2 (dọn các mô tả mở rộng còn sót trong D3 nếu chưa sửa).
-- [ ] Chốt thư viện JSON (hoặc tự viết parser tối giản), cách kết nối dữ liệu từ C++ ra `web/`, và tên/kiểu chính xác của từng hàm trong `API_CONTRACT.md`.
+### 1.4. `quy_dinh_tuong_duong.json` — Cặp học phần tương đương
+- Khóa gốc: `"equivalences"` (`array<object>`, bắt buộc).
+
+| Trường | Kiểu | Bắt buộc | Ràng buộc / Ghi chú |
+| --- | --- | :---: | --- |
+| `maMonA` | `string` | Có | Không rỗng |
+| `maMonB` | `string` | Có | Không rỗng |
+
+> **Lưu ý kiểm tra mã hợp lệ (YC5):** Tập `MaMon` hợp lệ được tổng hợp từ `ctdt.json`, `lop_hoc_phan.json` và `monDaDat` trong `ho_so_sv.json` — **không** lấy từ `quy_dinh_tuong_duong.json`.
+
+---
+
+## 2. Năm tệp JSON đầu ra (Output)
+
+*(Không xuất lại `ctdt.json` vì chương trình đào tạo không thay đổi trong phiên.)*
+
+| Tệp | Khóa gốc | Các trường chính |
+| --- | --- | --- |
+| `lop_hoc_phan_cap_nhat.json` | `"classes"` | Toàn bộ trường lớp như input, bổ sung `waitlistSize` (`int`), `enrolledStudents` (`array<string>`), `waitlist` (`[{ mssv, thoiDiemGhiDanh }]` theo thứ tự FIFO) |
+| `ho_so_sv_cap_nhat.json` | `"students"` | Toàn bộ trường hồ sơ như input (luôn xuất đủ `tongTinChi`) |
+| `tuong_duong_cap_nhat.json` | `"equivalences"` | Danh sách cặp `{ maMonA, maMonB }` hiện hành (gồm cả cặp mới thêm giữa phiên) |
+| `trang_thai_dang_ky.json` | `"registrations"` | Mỗi mục gồm `mssv`, `maLop`, `trangThai` (ví dụ `"ENROLLED"`, `"WAITING"`, `"CANCELLED"`), `thoiDiem` |
+| `nhat_ky_thao_tac.json` | `"logs"` | Mỗi mục gồm `actionType`, `relatedId`, `timestamp`, `status`, `detail` (xuất tuần tự từ `OperationLog`) |
+
+---
+
+## 3. Mã lỗi tầng Persistence
+
+- **Loader:** `DIR_NOT_FOUND`, `INVALID_PATH`, `FILE_NOT_FOUND`, `IO_ERROR`, `PARSE_ERROR` (kèm dòng/cột), `SCHEMA_ERROR`.
+- **Writer:** `INVALID_PATH`, `NO_DATA`, `INVALID_PAYLOAD`, `IO_ERROR`.
+- Khi nạp gặp lỗi ở bất kỳ tệp nào trong 4 tệp đầu vào, `LoadedDataset` được xóa sạch về rỗng.

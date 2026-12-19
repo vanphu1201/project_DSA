@@ -153,3 +153,9 @@ add_executable(test_json_io
 )
 target_link_libraries(test_json_io PRIVATE course_registration_core)
 add_test(NAME JsonIoUnitTest COMMAND test_json_io)
+
+add_executable(test_bulk_loader
+    tests/unit/test_bulk_loader.cpp
+)
+target_link_libraries(test_bulk_loader PRIVATE course_registration_core)
+add_test(NAME BulkLoaderUnitTest COMMAND test_bulk_loader)
