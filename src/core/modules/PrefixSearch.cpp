@@ -5,28 +5,23 @@
 namespace dsa {
 
 bool PrefixSearch::insert(LopHocPhan* lop) {
-    // TODO(CON-01)
-    (void)lop;
-    return false;
+    if (lop == nullptr) {
+        return false;
+    }
+    return trie_.insert(lop->maLop, lop);
 }
 
 bool PrefixSearch::remove(const std::string& maLop) {
-    // TODO(CON-01)
-    (void)maLop;
-    return false;
+    return trie_.remove(maLop);
 }
 
 std::vector<LopHocPhan*> PrefixSearch::searchPrefix(const std::string& prefix,
                                                     std::size_t limit) const {
-    // TODO(CON-02)
-    (void)prefix;
-    (void)limit;
-    return {};
+    return trie_.searchPrefix(prefix, limit);
 }
 
 void PrefixSearch::updateAvailability(const std::string& maLop) {
-    // TODO(CON-03)
-    (void)maLop;
+    trie_.updateAvailability(maLop);
 }
 
 }  // namespace dsa
