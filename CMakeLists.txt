@@ -72,6 +72,12 @@ add_executable(test_unit_smoke
 target_link_libraries(test_unit_smoke PRIVATE course_registration_core)
 add_test(NAME UnitSmokeTest COMMAND test_unit_smoke)
 
+add_executable(test_hashtable
+    tests/unit/test_hashtable.cpp
+)
+target_link_libraries(test_hashtable PRIVATE course_registration_core)
+add_test(NAME HashTableUnitTest COMMAND test_hashtable)
+
 add_executable(test_integration_smoke
     tests/integration/test_integration_smoke.cpp
 )
