@@ -1,1 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trực quan hóa DSA - Hệ thống Đăng ký Học phần</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <header class="header">
+        <h1>Trực quan hóa Core: Heap (MC2b) &amp; Waitlist DLL (YC1)</h1>
+        <p class="subtitle">Hiển thị từ snapshot/trace xuất ra bởi C++ Core (không tự xử lý DSA trên trình duyệt)</p>
+    </header>
 
+    <main class="container">
+        <section class="controls">
+            <label class="file-btn">
+                Nạp file trace JSON
+                <input type="file" id="jsonInput" accept=".json" hidden />
+            </label>
+            <div class="step-controls">
+                <button id="btnPrev" type="button">← Bước trước</button>
+                <span id="stepCounter">Bước 0 / 0</span>
+                <button id="btnNext" type="button">Bước tiếp →</button>
+                <button id="btnReset" type="button">Đặt lại</button>
+            </div>
+        </section>
+
+        <section class="step-info" id="stepInfo">
+            <div class="badge" id="stepType">INIT</div>
+            <div>
+                <h2 id="stepTitle">Chưa có dữ liệu</h2>
+                <p id="stepDesc"></p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>1. Indexed Max-Heap (MC2b) — Ánh xạ <code>index → MaLop</code></h2>
+            <div id="heapArray" class="heap-array"></div>
+        </section>
+
+        <section class="panel">
+            <h2>2. Waitlist Doubly Linked List (YC1) — Lớp <span id="waitlistClass">-</span></h2>
+            <div id="waitlistChain" class="dll-chain"></div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
