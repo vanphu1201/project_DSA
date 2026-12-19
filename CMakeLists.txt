@@ -84,6 +84,12 @@ add_executable(test_course_store
 target_link_libraries(test_course_store PRIVATE course_registration_core)
 add_test(NAME CourseStoreUnitTest COMMAND test_course_store)
 
+add_executable(test_waitlist
+    tests/unit/test_waitlist.cpp
+)
+target_link_libraries(test_waitlist PRIVATE course_registration_core)
+add_test(NAME WaitlistUnitTest COMMAND test_waitlist)
+
 add_executable(test_integration_smoke
     tests/integration/test_integration_smoke.cpp
 )
