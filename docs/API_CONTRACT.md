@@ -4,23 +4,41 @@
 
 ## 1. Cấu trúc dữ liệu nền tảng: `HashTable<V>` (Phú)
 
-Khai báo tại `include/core/structures/HashTable.h`, cài đặt tại `src/core/structures/HashTable.cpp` (explicit template instantiation cho các kiểu dùng trong dự án).
+Khai báo tại `include/core/structures/HashTable.h`, cài đặt tại `src/core/structures/HashTable.cpp` (explicit template instantiation cho `LopHocPhan*`, `WaitlistNode*`, `HoSoSinhVien*`, `int`, `std::string`, `std::vector<LopHocPhan*>`, `std::vector<std::string>`).
 
 ```cpp
 template <typename V>
 class HashTable {
 public:
+    HashTable();
+    explicit HashTable(std::size_t initialBuckets);
+    ~HashTable();
+
+    HashTable(const HashTable&) = delete;
+    HashTable& operator=(const HashTable&) = delete;
+    HashTable(HashTable&& other) noexcept;
+    HashTable& operator=(HashTable&& other) noexcept;
+
     bool insert(const std::string& key, const V& value);
-    V* findValue(const std::string& key); // nullptr nếu không tồn tại
+    V* findValue(const std::string& key);             // nullptr nếu không tồn tại
+    const V* findValue(const std::string& key) const; // nullptr nếu không tồn tại
     bool remove(const std::string& key);
     bool contains(const std::string& key) const;
     void reserve(std::size_t expectedCount);
+    void clear();
+
     std::size_t size() const;
+    bool empty() const;
+    std::size_t bucketCount() const;
+
+    void forEach(const std::function<void(const std::string&, V&)>& visitor);
+    void forEach(const std::function<void(const std::string&, const V&)>& visitor) const;
 };
 ```
 
-- **Bất biến con trỏ**: `findValue(key)` trả về địa chỉ của trường `V` nằm trong nút băm. Rehash chỉ nối lại nút, **không** làm mất hiệu lực con trỏ `V*` của các nút còn tồn tại. Con trỏ chỉ mất hiệu lực khi khóa đó bị `remove`.
-- **Cần chốt**: Hành vi của `insert` khi trùng khóa (từ chối trả `false` hay ghi đè).
+- **Bất biến con trỏ**: `findValue(key)` trả về địa chỉ của trường `V` nằm trong nút băm. Rehash chỉ thay mảng bucket và nối lại `Node*` cũ tại chỗ (không `new`/`delete`/copy node), nên con trỏ `V*` của các nút còn tồn tại **không bao giờ đổi địa chỉ** qua `rehash()` hay `reserve()`. Con trỏ chỉ mất hiệu lực khi khóa đó bị `remove()` hoặc `clear()`.
+- **Quy ước `insert` đã chốt**: Khi khóa đã tồn tại, `insert(key, value)` **từ chối ghi đè**, trả về `false` và giữ nguyên giá trị cũ. Muốn cập nhật giá trị, gọi `V* p = findValue(key)` rồi gán `*p = newValue` trong O(1).
+- **Quyền sở hữu bộ nhớ**: `~HashTable()` và `clear()` chỉ giải phóng vỏ `Node`, **không** tự `delete` đối tượng mà `V` trỏ tới khi `V` là kiểu con trỏ. Copy bị cấm (`= delete`) để tránh double-free và lệch con trỏ `V*`; move được hỗ trợ (`noexcept`).
 
 ## 2. Giao diện các Module nghiệp vụ
 
