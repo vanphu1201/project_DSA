@@ -69,6 +69,11 @@ add_executable(benchmark_mc1
 )
 target_link_libraries(benchmark_mc1 PRIVATE course_registration_core)
 
+add_executable(benchmark_mc2b
+    benchmark/benchmark_mc2b.cpp
+)
+target_link_libraries(benchmark_mc2b PRIVATE course_registration_core)
+
 enable_testing()
 
 add_executable(test_unit_smoke
@@ -106,3 +111,27 @@ add_executable(test_core_registration
 )
 target_link_libraries(test_core_registration PRIVATE course_registration_core)
 add_test(NAME CoreRegistrationIntegrationTest COMMAND test_core_registration)
+
+add_executable(test_indexed_max_heap
+    tests/unit/test_IndexedMaxHeap.cpp
+)
+target_link_libraries(test_indexed_max_heap PRIVATE course_registration_core)
+add_test(NAME IndexedMaxHeapUnitTest COMMAND test_indexed_max_heap)
+
+add_executable(test_overload_manager
+    tests/unit/test_overload_manager.cpp
+)
+target_link_libraries(test_overload_manager PRIVATE course_registration_core)
+add_test(NAME OverloadManagerUnitTest COMMAND test_overload_manager)
+
+add_executable(test_alternative_suggestion
+    tests/unit/test_alternative_suggestion.cpp
+)
+target_link_libraries(test_alternative_suggestion PRIVATE course_registration_core)
+add_test(NAME AlternativeSuggestionUnitTest COMMAND test_alternative_suggestion)
+
+add_executable(test_capacity_management
+    tests/integration/test_capacity_management.cpp
+)
+target_link_libraries(test_capacity_management PRIVATE course_registration_core)
+add_test(NAME CapacityManagementIntegrationTest COMMAND test_capacity_management)
