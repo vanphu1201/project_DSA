@@ -4,7 +4,7 @@ Tài liệu này tổng hợp các quy chuẩn kiến trúc, sở hữu bộ nh�
 
 ## 1. Quy tắc kiến trúc không thay đổi
 
-1. **Mỗi module có một chủ sở hữu duy nhất**: Người sở hữu chịu trách nhiệm cài đặt cấu trúc nội bộ, viết Unit Test, giải thích thuật toán và đo hiệu năng.
+1. **Mỗi module có một chủ sở hữu duy nhất**: Người sở hữu chịu trách nhiệm cài đặt cấu trúc nội bộ, viết Unit Test, giải thích thuật toán và đo hiệu năng. Toàn bộ khai báo đặt trong `include/` (`.h`) và toàn bộ cài đặt đặt trong `src/` (`.cpp`); không dùng `.hpp`.
 2. **Bản ghi lớp gốc (`LopHocPhan`) thuộc MC1 (`CourseStore`)**:
    - Chỉ MC1/CourseStore cấp phát và giải phóng mỗi `LopHocPhan` đúng một lần.
    - Các chỉ mục phụ (`MC2a`, `MC2b`, `YC3`, `CourseGroupIndex`) chỉ lưu tham chiếu `LopHocPhan*` không sở hữu; tuyệt đối không tạo bản sao nghiệp vụ độc lập hoặc `delete` con trỏ lớp.
@@ -42,8 +42,8 @@ Tài liệu này tổng hợp các quy chuẩn kiến trúc, sở hữu bộ nh�
 ### Quyền sửa các tệp dùng chung
 | Tệp | Người quản lý / Quy trình thay đổi |
 | :--- | :--- |
-| `src/core/models/Types.hpp` | Phú quản lý; cả nhóm thống nhất khi đổi tên trường, kiểu dữ liệu hoặc quyền sở hữu. |
-| `src/core/coordinator/RegistrationSystem.hpp` | Phú quản lý giao diện public; các thành viên cài đặt phần `.cpp` tương ứng của mình. |
+| `include/core/models/Types.h` | Phú quản lý; cả nhóm thống nhất khi đổi tên trường, kiểu dữ liệu hoặc quyền sở hữu. |
+| `include/core/coordinator/RegistrationSystem.h` | Phú quản lý giao diện public; các thành viên cài đặt phần `.cpp` tương ứng của mình. |
 | `docs/DATA_SCHEMA.md` | Huy tổng hợp schema với Phú, Tường và chủ sở hữu từng loại dữ liệu. |
 | `CMakeLists.txt` & `README.md` | Phú quản lý cấu hình build; Công bổ sung phần CLI/web; mỗi thành viên cập nhật hướng dẫn module của mình. |
 

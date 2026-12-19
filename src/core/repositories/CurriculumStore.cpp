@@ -1,4 +1,4 @@
-#include "core/repositories/CurriculumStore.hpp"
+#include "core/repositories/CurriculumStore.h"
 
 // Owner: Cao Chí Tường (TUO-02)
 

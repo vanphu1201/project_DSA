@@ -1,4 +1,4 @@
-#include "core/repositories/CourseStore.hpp"
+#include "core/repositories/CourseStore.h"
 
 // Owner: Trần Văn Phú (PHU-02)
 

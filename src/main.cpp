@@ -1,5 +1,5 @@
-#include "core/coordinator/RegistrationSystem.hpp"
-#include "presentation/CliApp.hpp"
+#include "core/coordinator/RegistrationSystem.h"
+#include "presentation/CliApp.h"
 
 int main() {
     dsa::RegistrationSystem system;

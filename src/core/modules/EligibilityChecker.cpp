@@ -1,4 +1,4 @@
-#include "core/modules/EligibilityChecker.hpp"
+#include "core/modules/EligibilityChecker.h"
 
 // Owner: Cao Chí Tường (TUO-03 — YC2)
 

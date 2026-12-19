@@ -3,7 +3,7 @@
 // Owner: Trần Văn Phú (PHU-02)
 // Kho lưu trữ bản ghi LopHocPhan gốc duy nhất trong RAM.
 
-#include "core/models/Types.hpp"
+#include "core/models/Types.h"
 
 #include <string>
 

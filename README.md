@@ -6,7 +6,7 @@ Repository chuẩn C++17 (CMake & MinGW-W64 g++) cho đồ án Cấu trúc dữ 
 
 | Thành viên | Module chính | Phạm vi tệp sở hữu |
 | :--- | :--- | :--- |
-| **Trần Văn Phú** | MC1, YC1 & Core | `structures/HashTable.hpp`, `structures/DoublyLinkedList.hpp`, `repositories/CourseStore.*`, `modules/CourseLookup.*`, `modules/Waitlist.*`, `coordinator/RegistrationSystem.hpp`, `coordinator/Registration.cpp`, `models/Types.hpp`, `CMakeLists.txt` |
+| **Trần Văn Phú** | MC1, YC1 & Core | `structures/HashTable.{h,cpp}`, `structures/DoublyLinkedList.{h,cpp}`, `repositories/CourseStore.*`, `modules/CourseLookup.*`, `modules/Waitlist.*`, `coordinator/RegistrationSystem.h`, `coordinator/Registration.cpp`, `models/Types.h`, `CMakeLists.txt` |
 | **Cao Chí Tường** | MC2a, YC2 & Hồ sơ/CTĐT | `repositories/StudentStore.*`, `repositories/CurriculumStore.*`, `modules/CourseRangeIndex.*`, `modules/CourseGroupIndex.*`, `modules/EligibilityChecker.*`, `modules/ScheduleBitmask.*`, `coordinator/CourseAdministration.cpp` |
 | **Nguyễn Xuân Đồng** | MC2b, YC4 & Chỉ tiêu | `structures/IndexedMaxHeap.*`, `modules/OverloadManager.*`, `modules/AlternativeSuggestion.*`, `coordinator/CapacityManagement.cpp` |
 | **Trần Thành Công** | YC3, Presentation & Web | `structures/Trie.*`, `modules/PrefixSearch.*`, `src/presentation/*`, `web/*`, `benchmark/*` |
@@ -25,16 +25,24 @@ project_DSA/
 │   ├── TASK_ASSIGNMENT.md       # Bảng đầu việc PHU/TUO/DON/CON/HUY & M0-M4
 │   ├── DATA_SCHEMA.md           # Schema bản ghi, JSON 4 in / 5 out, Bulk Load
 │   └── API_CONTRACT.md          # Hợp đồng giao diện public giữa các module
-├── src/
+├── include/                     # Toàn bộ tệp khai báo (.h)
+│   ├── core/
+│   │   ├── models/Types.h       # Bản ghi dùng chung
+│   │   ├── structures/          # HashTable.h, DoublyLinkedList.h, IndexedMaxHeap.h, Trie.h, UnionFind.h
+│   │   ├── repositories/        # CourseStore.h, StudentStore.h, CurriculumStore.h
+│   │   ├── modules/             # MC1, MC2a/b, YC1-5, OperationLog (.h)
+│   │   └── coordinator/         # RegistrationSystem.h, BulkLoader.h
+│   ├── persistence/             # JsonLoader.h, JsonWriter.h
+│   └── presentation/            # CliApp.h
+├── src/                         # Toàn bộ tệp cài đặt (.cpp)
 │   ├── main.cpp                 # Điểm khởi chạy CLI
 │   ├── core/
-│   │   ├── models/Types.hpp     # Bản ghi dùng chung
-│   │   ├── structures/          # HashTable, DLL, IndexedMaxHeap, Trie, UnionFind
-│   │   ├── repositories/        # CourseStore, StudentStore, CurriculumStore
-│   │   ├── modules/             # MC1, MC2a/b, YC1-5, OperationLog
-│   │   └── coordinator/         # RegistrationSystem & các tệp điều phối .cpp
-│   ├── persistence/             # JsonLoader, JsonWriter
-│   └── presentation/            # CliApp & adapter lệnh
+│   │   ├── structures/          # HashTable.cpp, DoublyLinkedList.cpp, IndexedMaxHeap.cpp, Trie.cpp, UnionFind.cpp
+│   │   ├── repositories/        # CourseStore.cpp, StudentStore.cpp, CurriculumStore.cpp
+│   │   ├── modules/             # MC1, MC2a/b, YC1-5, OperationLog (.cpp)
+│   │   └── coordinator/         # Registration.cpp, CourseAdministration.cpp, CapacityManagement.cpp, BulkLoader.cpp
+│   ├── persistence/             # JsonLoader.cpp, JsonWriter.cpp
+│   └── presentation/            # CliApp.cpp
 ├── web/                         # Giao diện trực quan hóa & biểu đồ (Công)
 ├── data/
 │   ├── input/                   # 4 JSON đầu vào
@@ -64,6 +72,8 @@ ctest --test-dir build --output-on-failure
 ```powershell
 New-Item -ItemType Directory -Force build | Out-Null
 $coreSources = @(
+  "src/core/structures/HashTable.cpp",
+  "src/core/structures/DoublyLinkedList.cpp",
   "src/core/structures/IndexedMaxHeap.cpp",
   "src/core/structures/Trie.cpp",
   "src/core/structures/UnionFind.cpp",
@@ -90,10 +100,10 @@ $coreSources = @(
   "src/presentation/CliApp.cpp"
 )
 
-g++ -std=c++17 -Wall -Wextra -Isrc $coreSources src/main.cpp -o build/course_registration.exe
-g++ -std=c++17 -Wall -Wextra -Isrc $coreSources tests/unit/test_smoke.cpp -o build/test_unit_smoke.exe
-g++ -std=c++17 -Wall -Wextra -Isrc $coreSources tests/integration/test_integration_smoke.cpp -o build/test_integration_smoke.exe
-g++ -std=c++17 -Wall -Wextra -Isrc $coreSources benchmark/benchmark_main.cpp -o build/course_registration_bench.exe
+g++ -std=c++17 -Wall -Wextra -Iinclude $coreSources src/main.cpp -o build/course_registration.exe
+g++ -std=c++17 -Wall -Wextra -Iinclude $coreSources tests/unit/test_smoke.cpp -o build/test_unit_smoke.exe
+g++ -std=c++17 -Wall -Wextra -Iinclude $coreSources tests/integration/test_integration_smoke.cpp -o build/test_integration_smoke.exe
+g++ -std=c++17 -Wall -Wextra -Iinclude $coreSources benchmark/benchmark_main.cpp -o build/course_registration_bench.exe
 
 .\build\test_unit_smoke.exe
 .\build\test_integration_smoke.exe
@@ -109,7 +119,7 @@ Nhóm thống nhất dùng **1 nhánh duy nhất `main`** để đơn giản hó
    git pull --rebase origin main
    ```
 2. **Chỉ sửa tệp thuộc phạm vi sở hữu của mình** (xem bảng ở mục 1).
-3. **Các tệp dùng chung** (`src/core/models/Types.hpp`, `src/core/coordinator/RegistrationSystem.hpp`, `CMakeLists.txt`, `docs/DATA_SCHEMA.md`, `docs/API_CONTRACT.md`): trao đổi với người quản lý (Phú/Huy) và cả nhóm trước khi sửa.
+3. **Các tệp dùng chung** (`include/core/models/Types.h`, `include/core/coordinator/RegistrationSystem.h`, `CMakeLists.txt`, `docs/DATA_SCHEMA.md`, `docs/API_CONTRACT.md`): trao đổi với người quản lý (Phú/Huy) và cả nhóm trước khi sửa.
 4. **Build và chạy test xanh** trước khi commit.
 5. **Commit theo quy ước rõ mục tiêu:**
    ```powershell

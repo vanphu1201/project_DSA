@@ -1,4 +1,4 @@
-#include "core/repositories/StudentStore.hpp"
+#include "core/repositories/StudentStore.h"
 
 // Owner: Cao Chí Tường (TUO-02)
 

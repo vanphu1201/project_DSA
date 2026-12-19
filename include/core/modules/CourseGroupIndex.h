@@ -3,7 +3,7 @@
 // Owner: Cao Chí Tường (TUO-02)
 // Chỉ mục nhóm MaMon -> danh sách con trỏ LopHocPhan* (chỉ tham chiếu, không sở hữu).
 
-#include "core/models/Types.hpp"
+#include "core/models/Types.h"
 
 #include <string>
 #include <vector>

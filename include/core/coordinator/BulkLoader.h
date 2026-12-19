@@ -3,7 +3,7 @@
 // Owner: Trần Gia Huy (HUY-05)
 // Điều phối 5 bước Bulk Load trong Core; gọi hàm init của từng module.
 
-#include "core/models/Types.hpp"
+#include "core/models/Types.h"
 
 #include <string>
 

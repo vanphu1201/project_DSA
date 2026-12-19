@@ -1,7 +1,7 @@
 # Schema Dữ liệu & Chuẩn JSON (Data Schema)
 
 > **Người tổng hợp:** Trần Gia Huy (phối hợp Trần Văn Phú, Cao Chí Tường và chủ sở hữu từng module).  
-> Bản ghi dùng chung được khai báo tại [src/core/models/Types.hpp](../src/core/models/Types.hpp).
+> Bản ghi dùng chung được khai báo tại [include/core/models/Types.h](../include/core/models/Types.h).
 
 ## 1. Bản ghi nghiệp vụ trong RAM
 

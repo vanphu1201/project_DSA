@@ -7,6 +7,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(course_registration_core STATIC
     # Structures
+    src/core/structures/HashTable.cpp
+    src/core/structures/DoublyLinkedList.cpp
     src/core/structures/IndexedMaxHeap.cpp
     src/core/structures/Trie.cpp
     src/core/structures/UnionFind.cpp
@@ -43,7 +45,7 @@ add_library(course_registration_core STATIC
 
 target_include_directories(course_registration_core
     PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
 if(MSVC)

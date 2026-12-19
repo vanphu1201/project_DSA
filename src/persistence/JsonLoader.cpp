@@ -1,4 +1,4 @@
-#include "persistence/JsonLoader.hpp"
+#include "persistence/JsonLoader.h"
 
 // Owner: Trần Gia Huy (HUY-04)
 

@@ -1,4 +1,4 @@
-#include "core/structures/IndexedMaxHeap.hpp"
+#include "core/structures/IndexedMaxHeap.h"
 
 // Owner: Nguyễn Xuân Đồng (DON-01, DON-02)
 

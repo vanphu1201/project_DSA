@@ -6,20 +6,20 @@
 // - Tường: src/core/coordinator/CourseAdministration.cpp
 // - Đồng:  src/core/coordinator/CapacityManagement.cpp
 
-#include "core/models/Types.hpp"
-#include "core/modules/AlternativeSuggestion.hpp"
-#include "core/modules/CourseGroupIndex.hpp"
-#include "core/modules/CourseLookup.hpp"
-#include "core/modules/CourseRangeIndex.hpp"
-#include "core/modules/EligibilityChecker.hpp"
-#include "core/modules/EquivalenceManager.hpp"
-#include "core/modules/OperationLog.hpp"
-#include "core/modules/OverloadManager.hpp"
-#include "core/modules/PrefixSearch.hpp"
-#include "core/modules/ScheduleBitmask.hpp"
-#include "core/repositories/CourseStore.hpp"
-#include "core/repositories/CurriculumStore.hpp"
-#include "core/repositories/StudentStore.hpp"
+#include "core/models/Types.h"
+#include "core/modules/AlternativeSuggestion.h"
+#include "core/modules/CourseGroupIndex.h"
+#include "core/modules/CourseLookup.h"
+#include "core/modules/CourseRangeIndex.h"
+#include "core/modules/EligibilityChecker.h"
+#include "core/modules/EquivalenceManager.h"
+#include "core/modules/OperationLog.h"
+#include "core/modules/OverloadManager.h"
+#include "core/modules/PrefixSearch.h"
+#include "core/modules/ScheduleBitmask.h"
+#include "core/repositories/CourseStore.h"
+#include "core/repositories/CurriculumStore.h"
+#include "core/repositories/StudentStore.h"
 
 #include <string>
 

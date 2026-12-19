@@ -1,4 +1,4 @@
-#include "core/coordinator/RegistrationSystem.hpp"
+#include "core/coordinator/RegistrationSystem.h"
 
 // Owner: Nguyễn Xuân Đồng (DON-04, DON-05)
 

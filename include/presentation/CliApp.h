@@ -2,7 +2,7 @@
 
 // Owner: Trần Thành Công (CON-04)
 
-#include "core/coordinator/RegistrationSystem.hpp"
+#include "core/coordinator/RegistrationSystem.h"
 
 namespace dsa {
 

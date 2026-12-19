@@ -1,4 +1,4 @@
-#include "core/modules/CourseRangeIndex.hpp"
+#include "core/modules/CourseRangeIndex.h"
 
 // Owner: Cao Chí Tường (TUO-01 — MC2a)
 

@@ -1,4 +1,4 @@
-#include "core/modules/ScheduleBitmask.hpp"
+#include "core/modules/ScheduleBitmask.h"
 
 // Owner: Cao Chí Tường (TUO-04)
 

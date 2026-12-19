@@ -3,7 +3,7 @@
 // Owner: Cao Chí Tường (TUO-01 — MC2a)
 // Dùng std::map khóa (MaMon, MaLop) theo thiết kế D3; lưu tham chiếu LopHocPhan* không sở hữu.
 
-#include "core/models/Types.hpp"
+#include "core/models/Types.h"
 
 #include <map>
 #include <string>

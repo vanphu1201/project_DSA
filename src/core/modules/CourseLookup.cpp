@@ -1,4 +1,4 @@
-#include "core/modules/CourseLookup.hpp"
+#include "core/modules/CourseLookup.h"
 
 // Owner: Trần Văn Phú (PHU-02 — MC1)
 

@@ -1,4 +1,4 @@
-#include "core/structures/UnionFind.hpp"
+#include "core/structures/UnionFind.h"
 
 // Owner: Trần Gia Huy (HUY-01)
 

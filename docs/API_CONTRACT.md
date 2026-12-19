@@ -4,6 +4,8 @@
 
 ## 1. Cấu trúc dữ liệu nền tảng: `HashTable<V>` (Phú)
 
+Khai báo tại `include/core/structures/HashTable.h`, cài đặt tại `src/core/structures/HashTable.cpp` (explicit template instantiation cho các kiểu dùng trong dự án).
+
 ```cpp
 template <typename V>
 class HashTable {
@@ -33,7 +35,7 @@ public:
 | **YC4** (`AlternativeSuggestion`) | Đồng | `suggestAlternatives` | Chỉ đọc snapshot; việc xác nhận gọi lại luồng đăng ký chính thức chung ở `RegistrationSystem`. |
 | **YC5** (`EquivalenceManager`) | Huy | `findRoot`, `isEquivalent`, `getEquivalentGroup`, `addEquivalence` | Truy vấn và cập nhật nhóm môn tương đương. |
 
-## 3. Bộ điều phối `RegistrationSystem` (`src/core/coordinator/RegistrationSystem.hpp`)
+## 3. Bộ điều phối `RegistrationSystem` (`include/core/coordinator/RegistrationSystem.h`)
 
 Điểm vào duy nhất cho `Presentation` (`CliApp`) và Integration Test:
 

@@ -1,4 +1,4 @@
-#include "core/modules/EquivalenceManager.hpp"
+#include "core/modules/EquivalenceManager.h"
 
 // Owner: Trần Gia Huy (HUY-01, HUY-02, HUY-03 — YC5)
 

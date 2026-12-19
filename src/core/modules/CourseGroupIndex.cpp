@@ -1,4 +1,4 @@
-#include "core/modules/CourseGroupIndex.hpp"
+#include "core/modules/CourseGroupIndex.h"
 
 // Owner: Cao Chí Tường (TUO-02)
 

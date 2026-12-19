@@ -1,4 +1,4 @@
-#include "persistence/JsonWriter.hpp"
+#include "persistence/JsonWriter.h"
 
 // Owner: Trần Gia Huy (HUY-04)
 

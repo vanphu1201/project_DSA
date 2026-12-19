@@ -1,4 +1,4 @@
-#include "core/modules/AlternativeSuggestion.hpp"
+#include "core/modules/AlternativeSuggestion.h"
 
 // Owner: Nguyễn Xuân Đồng (DON-03, DON-04 — YC4)
 

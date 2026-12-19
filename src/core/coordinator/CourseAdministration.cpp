@@ -1,4 +1,4 @@
-#include "core/coordinator/RegistrationSystem.hpp"
+#include "core/coordinator/RegistrationSystem.h"
 
 // Owner: Cao Chí Tường (TUO-05)
 

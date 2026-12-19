@@ -1,4 +1,4 @@
-#include "core/coordinator/BulkLoader.hpp"
+#include "core/coordinator/BulkLoader.h"
 
 // Owner: Trần Gia Huy (HUY-05)
 

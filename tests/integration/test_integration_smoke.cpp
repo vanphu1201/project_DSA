@@ -1,4 +1,4 @@
-#include "core/coordinator/RegistrationSystem.hpp"
+#include "core/coordinator/RegistrationSystem.h"
 
 #include <cassert>
 #include <iostream>

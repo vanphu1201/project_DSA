@@ -3,7 +3,7 @@
 // Owner: Trần Gia Huy (HUY-04)
 // Chỉ đọc 4 tệp JSON và kiểm tra cú pháp/trường bắt buộc; không tự xử lý nghiệp vụ.
 
-#include "core/models/Types.hpp"
+#include "core/models/Types.h"
 
 #include <string>
 

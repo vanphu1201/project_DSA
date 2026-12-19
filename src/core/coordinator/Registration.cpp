@@ -1,4 +1,4 @@
-#include "core/coordinator/RegistrationSystem.hpp"
+#include "core/coordinator/RegistrationSystem.h"
 
 // Owner: Trần Văn Phú (PHU-04, PHU-05)
 

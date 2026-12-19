@@ -3,11 +3,11 @@
 ## 1. Bảng đầu việc chi tiết theo thành viên
 
 ### Trần Văn Phú — MC1, YC1 & Tích hợp Core
-**Tệp sở hữu:** `structures/HashTable.hpp`, `structures/DoublyLinkedList.hpp`, `repositories/CourseStore.*`, `modules/CourseLookup.*`, `modules/Waitlist.*`, `coordinator/RegistrationSystem.hpp`, `coordinator/Registration.cpp`, `models/Types.hpp`, `CMakeLists.txt`.
+**Tệp sở hữu:** `include/core/structures/HashTable.h`, `src/core/structures/HashTable.cpp`, `include/core/structures/DoublyLinkedList.h`, `src/core/structures/DoublyLinkedList.cpp`, `repositories/CourseStore.*`, `modules/CourseLookup.*`, `modules/Waitlist.*`, `include/core/coordinator/RegistrationSystem.h`, `src/core/coordinator/Registration.cpp`, `include/core/models/Types.h`, `CMakeLists.txt`.
 
 | Mã việc | Nội dung công việc & Đầu ra |
 | :--- | :--- |
-| `PHU-01` | `HashTable<V>` tự cài đặt Separate Chaining, `reserve`, rehash nút tại chỗ; cấp API `.hpp` cho cả nhóm trước. |
+| `PHU-01` | `HashTable<V>` tự cài đặt Separate Chaining, `reserve`, rehash nút tại chỗ; cấp API `.h` cho cả nhóm trước (`include/core/structures/HashTable.h` + `src/core/structures/HashTable.cpp`). |
 | `PHU-02` | `MC1`: tra cứu `MaLop`, kiểm tra khóa trùng, tạo và xóa bản ghi gốc; giữ địa chỉ lớp ổn định cho các chỉ mục. |
 | `PHU-03` | `YC1`: Waitlist = DLL + `HashTable<Node*>`, FIFO, `enqueue`, `front`, `remove` theo MSSV, bảo toàn thứ tự. |
 | `PHU-04` | Đăng ký/chờ, rút chờ, hủy đăng ký, xét đôn đúng điều kiện, xóa dây chuyền; gọi YC2, YC5, MC2b, YC3 và log. |
@@ -68,7 +68,7 @@
 
 | Mốc | Việc cần hoàn thành | Điều kiện chuyển mốc |
 | :--- | :--- | :--- |
-| **M0** | Phú tạo starter, repo; cả nhóm chốt `Types.hpp`, `DATA_SCHEMA.md`, `API_CONTRACT.md`, fixture nhỏ. | Clone/build được; chủ sở hữu rõ ràng. |
+| **M0** | Phú tạo starter, repo; cả nhóm chốt `Types.h`, `DATA_SCHEMA.md`, `API_CONTRACT.md`, fixture nhỏ. | Clone/build được; chủ sở hữu rõ ràng. |
 | **M1** | Phú bàn giao `HashTable`; cả nhóm triển khai module độc lập dùng mock/fixture. | Header compile sạch; Unit Test căn bản pass. |
 | **M2** | Hoàn thiện MC/YC, tích hợp luồng đăng ký, hủy, tăng chỉ tiêu, đóng/hủy lớp, gợi ý. | Integration Test các bất biến pass. |
 | **M3** | Huy tích hợp Bulk Load và 5 output; Công tích hợp CLI/web và trace. | Thao tác trên dữ liệu thực, xuất file đúng. |

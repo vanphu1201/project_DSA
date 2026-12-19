@@ -1,4 +1,4 @@
-#include "core/structures/Trie.hpp"
+#include "core/structures/Trie.h"
 
 // Owner: Trần Thành Công (CON-01)
 

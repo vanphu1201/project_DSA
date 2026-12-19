@@ -1,8 +1,8 @@
 #pragma once
 
-// Owner: Trần Thành Công (CON-01, CON-02, CON-03 — YC3)
+// Owner: Trần Thành Công (CON-01)
 
-#include "core/models/Types.hpp"
+#include "core/models/Types.h"
 
 #include <cstddef>
 #include <string>
@@ -10,12 +10,12 @@
 
 namespace dsa {
 
-class PrefixSearch {
+class Trie {
 public:
-    PrefixSearch() = default;
-    ~PrefixSearch() = default;
+    Trie() = default;
+    ~Trie() = default;
 
-    bool insert(LopHocPhan* lop);
+    bool insert(const std::string& key, LopHocPhan* lop);
     bool remove(const std::string& maLop);
     std::vector<LopHocPhan*> searchPrefix(const std::string& prefix, std::size_t limit) const;
     void updateAvailability(const std::string& maLop);

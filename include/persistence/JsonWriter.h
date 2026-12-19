@@ -3,7 +3,7 @@
 // Owner: Trần Gia Huy (HUY-04)
 // Xuất 5 tệp JSON cuối phiên và xử lý lỗi I/O; không tự xử lý nghiệp vụ.
 
-#include "core/models/Types.hpp"
+#include "core/models/Types.h"
 
 #include <string>
 

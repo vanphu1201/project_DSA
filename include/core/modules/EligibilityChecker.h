@@ -3,7 +3,7 @@
 // Owner: Cao Chí Tường (TUO-03 — YC2)
 // Bộ kiểm tra điều kiện đăng ký dùng chung cho đăng ký chính thức, YC1 và YC4.
 
-#include "core/models/Types.hpp"
+#include "core/models/Types.h"
 
 #include <vector>
 

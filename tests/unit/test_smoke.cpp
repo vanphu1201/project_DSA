@@ -1,5 +1,5 @@
-#include "core/models/Types.hpp"
-#include "core/structures/HashTable.hpp"
+#include "core/models/Types.h"
+#include "core/structures/HashTable.h"
 
 #include <cassert>
 #include <iostream>
