@@ -19,6 +19,7 @@ namespace dsa {
     }  // namespace
 
     void IndexedMaxHeap::upsert(const std::string& maLop, std::size_t waitlistSize) {
+        if (maLop.empty()) return;
         if (waitlistSize == 0) {
             remove(maLop);
             return;

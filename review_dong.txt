@@ -1,0 +1,2118 @@
+﻿=== CAU TRUC benchmark, tests, structures ===
+benchmark\benchmark_main.cpp
+benchmark\benchmark_mc1.cpp
+benchmark\benchmark_mc2a.cpp
+tests\integration\test_core_registration.cpp
+tests\integration\test_integration_smoke.cpp
+tests\unit\test_course_store.cpp
+tests\unit\test_hashtable.cpp
+tests\unit\test_IndexedMaxHeap.cpp
+tests\unit\test_IndexedMaxHeap.exe
+tests\unit\test_smoke.cpp
+tests\unit\test_trie.cpp
+tests\unit\test_tuong_modules.cpp
+tests\unit\test_waitlist.cpp
+src\core\structures\DoublyLinkedList.cpp
+src\core\structures\HashTable.cpp
+src\core\structures\IndexedMaxHeap.cpp
+src\core\structures\Trie.cpp
+src\core\structures\UnionFind.cpp
+
+===== FILE: CMakeLists.txt =====
+cmake_minimum_required(VERSION 3.16)
+project(CourseRegistration VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(course_registration_core STATIC
+    # Structures
+    src/core/structures/HashTable.cpp
+    src/core/structures/DoublyLinkedList.cpp
+    src/core/structures/IndexedMaxHeap.cpp
+    src/core/structures/Trie.cpp
+    src/core/structures/UnionFind.cpp
+
+    # Repositories
+    src/core/repositories/CourseStore.cpp
+    src/core/repositories/StudentStore.cpp
+    src/core/repositories/CurriculumStore.cpp
+
+    # Modules
+    src/core/modules/CourseLookup.cpp
+    src/core/modules/Waitlist.cpp
+    src/core/modules/CourseRangeIndex.cpp
+    src/core/modules/CourseGroupIndex.cpp
+    src/core/modules/EligibilityChecker.cpp
+    src/core/modules/ScheduleBitmask.cpp
+    src/core/modules/OverloadManager.cpp
+    src/core/modules/AlternativeSuggestion.cpp
+    src/core/modules/PrefixSearch.cpp
+    src/core/modules/EquivalenceManager.cpp
+    src/core/modules/OperationLog.cpp
+
+    # Coordinator
+    src/core/coordinator/Registration.cpp
+    src/core/coordinator/CourseAdministration.cpp
+    src/core/coordinator/CapacityManagement.cpp
+    src/core/coordinator/BulkLoader.cpp
+
+    # Persistence & Presentation
+    src/persistence/JsonLoader.cpp
+    src/persistence/JsonWriter.cpp
+    src/presentation/CliApp.cpp
+)
+
+target_include_directories(course_registration_core
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+if(MSVC)
+    target_compile_options(course_registration_core PRIVATE /W4)
+else()
+    target_compile_options(course_registration_core PRIVATE -Wall -Wextra)
+endif()
+
+add_executable(course_registration
+    src/main.cpp
+)
+target_link_libraries(course_registration PRIVATE course_registration_core)
+
+add_executable(course_registration_bench
+    benchmark/benchmark_main.cpp
+)
+target_link_libraries(course_registration_bench PRIVATE course_registration_core)
+
+add_executable(benchmark_mc1
+    benchmark/benchmark_mc1.cpp
+)
+target_link_libraries(benchmark_mc1 PRIVATE course_registration_core)
+
+enable_testing()
+
+add_executable(test_unit_smoke
+    tests/unit/test_smoke.cpp
+)
+target_link_libraries(test_unit_smoke PRIVATE course_registration_core)
+add_test(NAME UnitSmokeTest COMMAND test_unit_smoke)
+
+add_executable(test_hashtable
+    tests/unit/test_hashtable.cpp
+)
+target_link_libraries(test_hashtable PRIVATE course_registration_core)
+add_test(NAME HashTableUnitTest COMMAND test_hashtable)
+
+add_executable(test_course_store
+    tests/unit/test_course_store.cpp
+)
+target_link_libraries(test_course_store PRIVATE course_registration_core)
+add_test(NAME CourseStoreUnitTest COMMAND test_course_store)
+
+add_executable(test_waitlist
+    tests/unit/test_waitlist.cpp
+)
+target_link_libraries(test_waitlist PRIVATE course_registration_core)
+add_test(NAME WaitlistUnitTest COMMAND test_waitlist)
+
+add_executable(test_integration_smoke
+    tests/integration/test_integration_smoke.cpp
+)
+target_link_libraries(test_integration_smoke PRIVATE course_registration_core)
+add_test(NAME IntegrationSmokeTest COMMAND test_integration_smoke)
+
+add_executable(test_core_registration
+    tests/integration/test_core_registration.cpp
+)
+target_link_libraries(test_core_registration PRIVATE course_registration_core)
+add_test(NAME CoreRegistrationIntegrationTest COMMAND test_core_registration)
+
+
+===== FILE: docs\API_CONTRACT.md =====
+# Hợp đồng giao diện công khai (API Contract)
+
+> **Lưu ý:** Đây là khung giao diện tối thiểu trích từ tài liệu M0. Khi cần thay đổi chữ ký hàm, kiểu tham số hoặc điều kiện trước/sau, phải thông báo người quản lý module và các bên phụ thuộc rồi cập nhật tệp này.
+
+## 1. Cấu trúc dữ liệu nền tảng: `HashTable<V>` (Phú)
+
+Khai báo tại `include/core/structures/HashTable.h`, cài đặt tại `src/core/structures/HashTable.cpp` (explicit template instantiation cho `LopHocPhan*`, `WaitlistNode*`, `HoSoSinhVien*`, `int`, `std::string`, `std::vector<LopHocPhan*>`, `std::vector<std::string>`).
+
+```cpp
+template <typename V>
+class HashTable {
+public:
+    HashTable();
+    explicit HashTable(std::size_t initialBuckets);
+    ~HashTable();
+
+    HashTable(const HashTable&) = delete;
+    HashTable& operator=(const HashTable&) = delete;
+    HashTable(HashTable&& other) noexcept;
+    HashTable& operator=(HashTable&& other) noexcept;
+
+    bool insert(const std::string& key, const V& value);
+    V* findValue(const std::string& key);             // nullptr nếu không tồn tại
+    const V* findValue(const std::string& key) const; // nullptr nếu không tồn tại
+    bool remove(const std::string& key);
+    bool contains(const std::string& key) const;
+    void reserve(std::size_t expectedCount);
+    void clear();
+
+    std::size_t size() const;
+    bool empty() const;
+    std::size_t bucketCount() const;
+
+    void forEach(const std::function<void(const std::string&, V&)>& visitor);
+    void forEach(const std::function<void(const std::string&, const V&)>& visitor) const;
+};
+```
+
+- **Bất biến con trỏ**: `findValue(key)` trả về địa chỉ của trường `V` nằm trong nút băm. Rehash chỉ thay mảng bucket và nối lại `Node*` cũ tại chỗ (không `new`/`delete`/copy node), nên con trỏ `V*` của các nút còn tồn tại **không bao giờ đổi địa chỉ** qua `rehash()` hay `reserve()`. Con trỏ chỉ mất hiệu lực khi khóa đó bị `remove()` hoặc `clear()`.
+- **Quy ước `insert` đã chốt**: Khi khóa đã tồn tại, `insert(key, value)` **từ chối ghi đè**, trả về `false` và giữ nguyên giá trị cũ. Muốn cập nhật giá trị, gọi `V* p = findValue(key)` rồi gán `*p = newValue` trong O(1).
+- **Quyền sở hữu bộ nhớ**: `~HashTable()` và `clear()` chỉ giải phóng vỏ `Node`, **không** tự `delete` đối tượng mà `V` trỏ tới khi `V` là kiểu con trỏ. Copy bị cấm (`= delete`) để tránh double-free và lệch con trỏ `V*`; move được hỗ trợ (`noexcept`).
+
+### Ví dụ gọi nhanh `HashTable<V>` và `CourseStore` (dành cho cả nhóm)
+
+```cpp
+// 1. Dùng HashTable<int> cho IndexedMaxHeap (MC2b - Đồng):
+dsa::HashTable<int> posMap;
+posMap.reserve(10000);           // Bulk Load: cấp phát trước, tránh rehash lặp
+posMap.insert("IT001.O11", 0);   // false nếu trùng khóa
+int* idxPtr = posMap.findValue("IT001.O11"); // địa chỉ ổn định qua rehash
+if (idxPtr != nullptr) {
+    *idxPtr = 3;                 // cập nhật O(1) sau mỗi lần swap Heap
+}
+
+// 2. Dùng CourseStore (MC1 - Phú) để lưu bản ghi gốc & chia sẻ tham chiếu:
+dsa::CourseStore store;
+store.reserve(10000);
+dsa::LopHocPhan* lop = store.insertClass(newLop); // cấp phát duy nhất tại đây
+dsa::LopHocPhan* found = store.findClass("IT001.O11");
+// Các chỉ mục phụ (MC2a/MC2b/YC3) chỉ lưu con trỏ `found`, TUYỆT ĐỐI không delete.
+```
+
+## 2. Giao diện các Module nghiệp vụ
+
+| Thành phần | Chủ sở hữu | Hàm public tối thiểu | Phạm vi & Ghi chú |
+| :--- | :--- | :--- | :--- |
+| **MC1** (`CourseLookup`) | Phú | `findClass`, `insertClass`, `removeClass` | Tra cứu theo `MaLop`, quản lý vòng đời bản ghi `LopHocPhan`. |
+| **MC2a** (`CourseRangeIndex`) | Tường | `insert`, `remove`, `rangeQuery` | Truy vấn đoạn đóng `[start_code, end_code]` bằng `std::map<(MaMon, MaLop), LopHocPhan*>`. |
+| **MC2b** (`OverloadManager`) | Đồng | `getMostOverloaded`, `upsertOrUpdate`, `removeClass`, `getActiveWaitlistClasses` | Duy trì Heap lớp `OPEN` có chờ và xuất snapshot phục vụ YC4/Web. |
+| **YC1** (`Waitlist`) | Phú | `enqueue`, `remove`, `front`, `size`, `getWaitingStudents` | Danh sách chờ FIFO từng lớp; không tự điều phối chéo. |
+| **YC2** (`EligibilityChecker`) | Tường | `checkEligibility`, `filterEligibleClasses` | Kiểm tra CTĐT, môn đã đạt/đang học, tín chỉ, trạng thái, chỗ, TKB (cùng `ScheduleBitmask`: `addSchedule`, `removeSchedule`). |
+| **YC3** (`PrefixSearch`) | Công | `insert`, `remove`, `searchPrefix`, `updateAvailability` | Trie theo tiền tố và bộ đếm lớp `OPEN` còn chỗ. |
+| **YC4** (`AlternativeSuggestion`) | Đồng | `suggestAlternatives` | Chỉ đọc snapshot; việc xác nhận gọi lại luồng đăng ký chính thức chung ở `RegistrationSystem`. |
+| **YC5** (`EquivalenceManager`) | Huy | `findRoot`, `isEquivalent`, `getEquivalentGroup`, `addEquivalence` | Truy vấn và cập nhật nhóm môn tương đương. |
+
+## 3. Bộ điều phối `RegistrationSystem` (`include/core/coordinator/RegistrationSystem.h`)
+
+Điểm vào duy nhất cho `Presentation` (`CliApp`) và Integration Test:
+
+- **Nhóm hàm do Phú cài đặt (`Registration.cpp`):**
+  - `registerCourse(mssv, maLop)` — Đăng ký chính thức hoặc hướng dẫn/xử lý theo luồng Core.
+  - `joinWaitlist(mssv, maLop, timestamp)` — Ghi danh vào danh sách chờ.
+  - `leaveWaitlist(mssv, maLop)` — Rút tên khỏi danh sách chờ (từ chối nếu lớp `CLOSED`).
+  - `cancelRegistration(mssv, maLop)` — Hủy đăng ký chính thức và xét đôn FIFO.
+  - `cancelClass(maLop)` — Hủy lớp (gỡ hết tham chiếu phụ trước khi MC1 giải phóng).
+- **Nhóm hàm do Tường cài đặt (`CourseAdministration.cpp`):**
+  - `openClass(lop)` — Mở lớp mới qua MC1 -> MC2a, nhóm `MaMon`, YC3.
+  - `updateClass(lop)` — Cập nhật thông tin/lịch lớp (tuân thủ điều kiện D2).
+- **Nhóm hàm do Đồng cài đặt (`CapacityManagement.cpp`):**
+  - `closeClass(maLop)` — Chuyển `CLOSED`, gỡ khỏi `MC2b`, cập nhật `YC3`, giữ hàng chờ theo quy tắc `CLOSED`.
+  - `increaseCapacity(maLop, newCapacity)` — Tăng chỉ tiêu và gọi luồng xét đôn FIFO.
+  - `confirmAlternativeRegistration(mssv, maLopThayThe)` — Tái kiểm tra và gọi lại luồng đăng ký chính thức chung.
+
+
+===== FILE: include\core\structures\HashTable.h =====
+#pragma once
+
+// Owner: Trần Văn Phú (PHU-01)
+// Separate Chaining HashTable với quy tắc:
+// - Rehash chỉ thay mảng bucket và nối lại các nút cũ tại chỗ.
+// - Địa chỉ trường V* trả về từ findValue() giữ nguyên qua rehash (chỉ mất hiệu lực khi remove).
+
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <string>
+#include <vector>
+
+namespace dsa {
+
+template <typename V>
+class HashTable {
+public:
+    HashTable();
+    explicit HashTable(std::size_t initialBuckets);
+    ~HashTable();
+
+    HashTable(const HashTable&) = delete;
+    HashTable& operator=(const HashTable&) = delete;
+    HashTable(HashTable&& other) noexcept;
+    HashTable& operator=(HashTable&& other) noexcept;
+
+    bool insert(const std::string& key, const V& value);
+    V* findValue(const std::string& key);
+    const V* findValue(const std::string& key) const;
+    bool remove(const std::string& key);
+    bool contains(const std::string& key) const;
+    void reserve(std::size_t expectedCount);
+    void clear();
+
+    std::size_t size() const;
+    bool empty() const;
+    std::size_t bucketCount() const;
+
+    void forEach(const std::function<void(const std::string&, V&)>& visitor);
+    void forEach(const std::function<void(const std::string&, const V&)>& visitor) const;
+
+private:
+    struct Node {
+        std::string key;
+        V value;
+        Node* next;
+    };
+
+    static constexpr std::size_t kDefaultBuckets = 16;
+    static constexpr double kMaxLoadFactor = 0.75;
+
+    static std::uint64_t hashKey(const std::string& key);
+    static std::size_t nextPowerOfTwo(std::size_t n);
+    void rehash(std::size_t newBucketCount);
+
+    std::vector<Node*> buckets_;
+    std::size_t size_;
+};
+
+}  // namespace dsa
+
+
+===== FILE: src\core\structures\HashTable.cpp =====
+#include "core/structures/HashTable.h"
+
+#include "core/models/Types.h"
+
+#include <limits>
+#include <utility>
+#include <vector>
+
+// Owner: Trần Văn Phú (PHU-01)
+
+namespace dsa {
+
+template <typename V>
+HashTable<V>::HashTable() : buckets_(kDefaultBuckets, nullptr), size_(0) {}
+
+template <typename V>
+HashTable<V>::HashTable(std::size_t initialBuckets)
+    : buckets_(nextPowerOfTwo(initialBuckets < kDefaultBuckets ? kDefaultBuckets : initialBuckets),
+               nullptr),
+      size_(0) {}
+
+template <typename V>
+HashTable<V>::~HashTable() {
+    clear();
+}
+
+template <typename V>
+HashTable<V>::HashTable(HashTable&& other) noexcept
+    : buckets_(std::move(other.buckets_)), size_(other.size_) {
+    other.buckets_.clear();
+    other.size_ = 0;
+}
+
+template <typename V>
+HashTable<V>& HashTable<V>::operator=(HashTable&& other) noexcept {
+    if (this == &other) {
+        return *this;
+    }
+    clear();
+    buckets_ = std::move(other.buckets_);
+    size_ = other.size_;
+    other.buckets_.clear();
+    other.size_ = 0;
+    return *this;
+}
+
+template <typename V>
+std::uint64_t HashTable<V>::hashKey(const std::string& key) {
+    // FNV-1a 64-bit: phân tán bit tốt cho mã lớp/mã sinh viên có chung tiền tố.
+    constexpr std::uint64_t kFnvOffset = 14695981039346656037ULL;
+    constexpr std::uint64_t kFnvPrime = 1099511628211ULL;
+    std::uint64_t hash = kFnvOffset;
+    for (unsigned char c : key) {
+        hash ^= static_cast<std::uint64_t>(c);
+        hash *= kFnvPrime;
+    }
+    return hash;
+}
+
+template <typename V>
+std::size_t HashTable<V>::nextPowerOfTwo(std::size_t n) {
+    std::size_t p = kDefaultBuckets;
+    while (p < n && p <= std::numeric_limits<std::size_t>::max() / 2) {
+        p *= 2;
+    }
+    return p;
+}
+
+template <typename V>
+void HashTable<V>::rehash(std::size_t newBucketCount) {
+    if (newBucketCount <= buckets_.size()) {
+        return;
+    }
+
+    std::vector<Node*> newBuckets(newBucketCount, nullptr);
+    for (Node* head : buckets_) {
+        Node* curr = head;
+        while (curr != nullptr) {
+            // Tách node cũ và nối trực tiếp vào bucket mới (không new/delete/copy node).
+            Node* nextNode = curr->next;
+            const std::size_t idx = static_cast<std::size_t>(hashKey(curr->key) % newBucketCount);
+            curr->next = newBuckets[idx];
+            newBuckets[idx] = curr;
+            curr = nextNode;
+        }
+    }
+    buckets_.swap(newBuckets);
+}
+
+template <typename V>
+bool HashTable<V>::insert(const std::string& key, const V& value) {
+    if (buckets_.empty()) {
+        buckets_.assign(kDefaultBuckets, nullptr);
+    }
+
+    const std::size_t initialIdx = static_cast<std::size_t>(hashKey(key) % buckets_.size());
+    for (Node* curr = buckets_[initialIdx]; curr != nullptr; curr = curr->next) {
+        if (curr->key == key) {
+            // Từ chối khóa trùng, giữ nguyên giá trị cũ.
+            return false;
+        }
+    }
+
+    if (static_cast<double>(size_ + 1) > static_cast<double>(buckets_.size()) * kMaxLoadFactor) {
+        rehash(nextPowerOfTwo(buckets_.size() * 2));
+    }
+
+    const std::size_t idx = static_cast<std::size_t>(hashKey(key) % buckets_.size());
+    Node* node = new Node{key, value, buckets_[idx]};
+    buckets_[idx] = node;
+    ++size_;
+    return true;
+}
+
+template <typename V>
+V* HashTable<V>::findValue(const std::string& key) {
+    if (buckets_.empty()) {
+        return nullptr;
+    }
+
+    const std::size_t idx = static_cast<std::size_t>(hashKey(key) % buckets_.size());
+    for (Node* curr = buckets_[idx]; curr != nullptr; curr = curr->next) {
+        if (curr->key == key) {
+            return &curr->value;
+        }
+    }
+    return nullptr;
+}
+
+template <typename V>
+const V* HashTable<V>::findValue(const std::string& key) const {
+    if (buckets_.empty()) {
+        return nullptr;
+    }
+
+    const std::size_t idx = static_cast<std::size_t>(hashKey(key) % buckets_.size());
+    for (const Node* curr = buckets_[idx]; curr != nullptr; curr = curr->next) {
+        if (curr->key == key) {
+            return &curr->value;
+        }
+    }
+    return nullptr;
+}
+
+template <typename V>
+bool HashTable<V>::remove(const std::string& key) {
+    if (buckets_.empty()) {
+        return false;
+    }
+
+    const std::size_t idx = static_cast<std::size_t>(hashKey(key) % buckets_.size());
+    Node* prev = nullptr;
+    Node* curr = buckets_[idx];
+    while (curr != nullptr) {
+        if (curr->key == key) {
+            if (prev == nullptr) {
+                buckets_[idx] = curr->next;
+            } else {
+                prev->next = curr->next;
+            }
+            delete curr;
+            --size_;
+            return true;
+        }
+        prev = curr;
+        curr = curr->next;
+    }
+    return false;
+}
+
+template <typename V>
+bool HashTable<V>::contains(const std::string& key) const {
+    return findValue(key) != nullptr;
+}
+
+template <typename V>
+void HashTable<V>::reserve(std::size_t expectedCount) {
+    if (expectedCount == 0) {
+        return;
+    }
+
+    const std::size_t needed =
+        static_cast<std::size_t>(static_cast<double>(expectedCount) / kMaxLoadFactor) + 1;
+    const std::size_t target = nextPowerOfTwo(needed < kDefaultBuckets ? kDefaultBuckets : needed);
+    if (buckets_.empty()) {
+        buckets_.assign(target, nullptr);
+    } else {
+        rehash(target);
+    }
+}
+
+template <typename V>
+void HashTable<V>::clear() {
+    for (Node*& head : buckets_) {
+        Node* curr = head;
+        while (curr != nullptr) {
+            Node* nextNode = curr->next;
+            delete curr;
+            curr = nextNode;
+        }
+        head = nullptr;
+    }
+    size_ = 0;
+}
+
+template <typename V>
+std::size_t HashTable<V>::size() const {
+    return size_;
+}
+
+template <typename V>
+bool HashTable<V>::empty() const {
+    return size_ == 0;
+}
+
+template <typename V>
+std::size_t HashTable<V>::bucketCount() const {
+    return buckets_.size();
+}
+
+template <typename V>
+void HashTable<V>::forEach(const std::function<void(const std::string&, V&)>& visitor) {
+    if (!visitor) {
+        return;
+    }
+    for (Node* head : buckets_) {
+        for (Node* curr = head; curr != nullptr; curr = curr->next) {
+            visitor(curr->key, curr->value);
+        }
+    }
+}
+
+template <typename V>
+void HashTable<V>::forEach(const std::function<void(const std::string&, const V&)>& visitor) const {
+    if (!visitor) {
+        return;
+    }
+    for (const Node* head : buckets_) {
+        for (const Node* curr = head; curr != nullptr; curr = curr->next) {
+            visitor(curr->key, curr->value);
+        }
+    }
+}
+
+// Explicit template instantiations for all value types used across the project.
+template class HashTable<LopHocPhan*>;
+template class HashTable<WaitlistNode*>;
+template class HashTable<HoSoSinhVien*>;
+template class HashTable<int>;
+template class HashTable<std::string>;
+template class HashTable<std::vector<LopHocPhan*>>;
+template class HashTable<std::vector<std::string>>;
+
+}  // namespace dsa
+
+
+===== FILE: include\core\structures\IndexedMaxHeap.h =====
+#pragma once
+
+#include <cstddef>
+#include <string>
+#include <vector>
+
+#include "core/structures/HashTable.h"
+
+namespace dsa {
+
+class IndexedMaxHeap {
+public:
+    void upsert(const std::string& maLop, std::size_t waitlistSize);
+    bool remove(const std::string& maLop);
+    std::string topClass() const;
+    bool empty() const;
+    std::size_t size() const;
+    std::vector<std::pair<std::string, std::size_t>> snapshot() const;
+
+private:
+    struct HeapNode {
+        std::string maLop;
+        std::size_t waitlistSize = 0;
+        int* idxPtr = nullptr;
+    };
+
+    std::vector<HeapNode> heap_;
+    HashTable<int> indexMap_;
+
+    void swapNodes(int i, int j);
+    void siftUp(int idx);
+    void siftDown(int idx);
+};
+
+}  // namespace dsa
+
+===== FILE: src\core\structures\IndexedMaxHeap.cpp =====
+#include "core/structures/IndexedMaxHeap.h"
+
+#include <utility>
+
+// Owner: Nguyễn Xuân Đồng (DON-01, DON-02)
+
+namespace dsa {
+
+    namespace {
+
+        bool hasHigherPriority(const std::string& aMaLop, std::size_t aWaitlist,
+            const std::string& bMaLop, std::size_t bWaitlist) {
+            if (aWaitlist != bWaitlist) {
+                return aWaitlist > bWaitlist;
+            }
+            return aMaLop < bMaLop;
+        }
+
+    }  // namespace
+
+    void IndexedMaxHeap::upsert(const std::string& maLop, std::size_t waitlistSize) {
+        if (waitlistSize == 0) {
+            remove(maLop);
+            return;
+        }
+
+        int* existing = indexMap_.findValue(maLop);
+        if (existing != nullptr) {
+            const int idx = *existing;
+            const std::size_t oldSize = heap_[idx].waitlistSize;
+            heap_[idx].waitlistSize = waitlistSize;
+
+            if (waitlistSize > oldSize) {
+                siftUp(idx);
+            }
+            else if (waitlistSize < oldSize) {
+                siftDown(idx);
+            }
+            return;
+        }
+
+        const int newIdx = static_cast<int>(heap_.size());
+        if (!indexMap_.insert(maLop, newIdx)) {
+            return;
+        }
+
+        int* ptr = indexMap_.findValue(maLop);
+        if (ptr == nullptr) {
+            return;
+        }
+
+        heap_.push_back(HeapNode{ maLop, waitlistSize, ptr });
+        siftUp(newIdx);
+    }
+
+    bool IndexedMaxHeap::remove(const std::string& maLop) {
+        int* ptr = indexMap_.findValue(maLop);
+        if (ptr == nullptr) {
+            return false;
+        }
+
+        const int idx = *ptr;
+        const int lastIdx = static_cast<int>(heap_.size()) - 1;
+
+        if (idx != lastIdx) {
+            swapNodes(idx, lastIdx);
+        }
+
+        heap_[lastIdx].idxPtr = nullptr;
+        heap_.pop_back();
+        indexMap_.remove(maLop);
+
+        if (idx < static_cast<int>(heap_.size())) {
+            if (idx > 0) {
+                const int parent = (idx - 1) / 2;
+                if (hasHigherPriority(heap_[idx].maLop, heap_[idx].waitlistSize,
+                    heap_[parent].maLop, heap_[parent].waitlistSize)) {
+                    siftUp(idx);
+                    return true;
+                }
+            }
+            siftDown(idx);
+        }
+
+        return true;
+    }
+
+    std::string IndexedMaxHeap::topClass() const {
+        if (heap_.empty()) {
+            return {};
+        }
+        return heap_.front().maLop;
+    }
+
+    bool IndexedMaxHeap::empty() const {
+        return heap_.empty();
+    }
+
+    std::size_t IndexedMaxHeap::size() const {
+        return heap_.size();
+    }
+
+    void IndexedMaxHeap::swapNodes(int i, int j) {
+        if (i == j) {
+            return;
+        }
+        std::swap(heap_[i], heap_[j]);
+        *heap_[i].idxPtr = i;
+        *heap_[j].idxPtr = j;
+    }
+
+    void IndexedMaxHeap::siftUp(int idx) {
+        while (idx > 0) {
+            const int parent = (idx - 1) / 2;
+            if (!hasHigherPriority(heap_[idx].maLop, heap_[idx].waitlistSize,
+                heap_[parent].maLop, heap_[parent].waitlistSize)) {
+                break;
+            }
+            swapNodes(idx, parent);
+            idx = parent;
+        }
+    }
+
+    void IndexedMaxHeap::siftDown(int idx) {
+        const int n = static_cast<int>(heap_.size());
+        while (true) {
+            const int left = 2 * idx + 1;
+            const int right = 2 * idx + 2;
+            int best = idx;
+
+            if (left < n && hasHigherPriority(heap_[left].maLop, heap_[left].waitlistSize,
+                heap_[best].maLop, heap_[best].waitlistSize)) {
+                best = left;
+            }
+            if (right < n && hasHigherPriority(heap_[right].maLop, heap_[right].waitlistSize,
+                heap_[best].maLop, heap_[best].waitlistSize)) {
+                best = right;
+            }
+            if (best == idx) {
+                break;
+            }
+
+            swapNodes(idx, best);
+            idx = best;
+        }
+    }
+    std::vector<std::pair<std::string, std::size_t>> IndexedMaxHeap::snapshot() const {
+    std::vector<std::pair<std::string, std::size_t>> out;
+    out.reserve(heap_.size());
+    for (const auto& node : heap_) {
+        out.emplace_back(node.maLop, node.waitlistSize);
+    }
+    return out;
+}
+
+}  // namespace dsa
+
+===== FILE: include\core\modules\OverloadManager.h =====
+#pragma once
+
+// Owner: Nguyễn Xuân Đồng (DON-01, DON-02, DON-03 — MC2b)
+
+#include <cstddef>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "core/structures/IndexedMaxHeap.h"
+
+namespace dsa {
+
+class OverloadManager {
+public:
+    OverloadManager() = default;
+    ~OverloadManager() = default;
+
+    std::string getMostOverloaded() const;
+    void upsertOrUpdate(const std::string& maLop, std::size_t waitlistSize);
+    bool removeClass(const std::string& maLop);
+    std::vector<std::pair<std::string, std::size_t>> getActiveWaitlistClasses(std::size_t limit) const;
+
+private:
+    IndexedMaxHeap heap_;
+};
+
+}  // namespace dsa
+
+===== FILE: src\core\modules\OverloadManager.cpp =====
+#include "core/modules/OverloadManager.h"
+
+#include <algorithm>
+#include <cstddef>
+
+// Owner: Nguyễn Xuân Đồng (DON-01, DON-02, DON-03 — MC2b)
+
+namespace dsa {
+
+std::string OverloadManager::getMostOverloaded() const {
+    return heap_.topClass();
+}
+
+void OverloadManager::upsertOrUpdate(const std::string& maLop, std::size_t waitlistSize) {
+    if (maLop.empty()) {
+        return;
+    }
+    if (waitlistSize == 0) {
+        heap_.remove(maLop);
+        return;
+    }
+    heap_.upsert(maLop, waitlistSize);
+}
+
+bool OverloadManager::removeClass(const std::string& maLop) {
+    return heap_.remove(maLop);
+}
+
+std::vector<std::pair<std::string, std::size_t>> OverloadManager::getActiveWaitlistClasses(
+    std::size_t limit) const {
+    if (limit == 0 || heap_.empty()) {
+        return {};
+    }
+
+    auto result = heap_.snapshot();
+    if (result.empty()) {
+        return result;
+    }
+
+    const std::size_t count = std::min(limit, result.size());
+    std::partial_sort(
+        result.begin(),
+        result.begin() + static_cast<std::ptrdiff_t>(count),
+        result.end(),
+        [](const auto& a, const auto& b) {
+            if (a.second != b.second) {
+                return a.second > b.second;
+            }
+            return a.first < b.first;
+        });
+
+    result.resize(count);
+    return result;
+}
+
+}  // namespace dsa
+
+===== FILE: include\core\modules\AlternativeSuggestion.h =====
+#pragma once
+
+// Owner: Nguyễn Xuân Đồng (DON-03, DON-04 — YC4)
+
+#include "core/models/Types.h"
+
+#include <functional>
+#include <string>
+#include <vector>
+
+namespace dsa {
+
+struct AlternativeClassView {
+    std::string maLop;
+    std::string maMon;
+    bool isOpen = false;
+    bool hasAvailableSeat = false;
+};
+
+struct AlternativeSuggestionDeps {
+    // Tra lớp gốc từ MC1 (chỉ đọc, không sở hữu, không delete).
+    std::function<LopHocPhan*(const std::string& maLop)> findClass;
+
+    // Lấy bản sao danh sách lớp cùng MaMon từ CourseGroupIndex (Tường).
+    std::function<std::vector<LopHocPhan*>(const std::string& maMon)> getClassesByMaMon;
+
+    // Đọc thông tin tối thiểu từ LopHocPhan* (cô lập tên trường trong Types.h).
+    std::function<bool(const LopHocPhan* cls, AlternativeClassView& out)> readClassView;
+
+    // Kiểm tra điều kiện đăng ký chính thức qua YC2 (EligibilityChecker — Tường).
+    std::function<bool(const HoSoSinhVien& sv, const LopHocPhan* candidate)> isEligible;
+};
+
+class AlternativeSuggestion {
+public:
+    AlternativeSuggestion() = default;
+    ~AlternativeSuggestion() = default;
+
+    void setDependencies(AlternativeSuggestionDeps deps);
+
+    std::vector<LopHocPhan*> suggestAlternatives(const HoSoSinhVien& sv,
+                                                 const std::string& maLopHienTai) const;
+
+private:
+    AlternativeSuggestionDeps deps_;
+};
+
+}  // namespace dsa
+
+===== FILE: src\core\modules\AlternativeSuggestion.cpp =====
+#include "core/modules/AlternativeSuggestion.h"
+
+#include <algorithm>
+#include <unordered_set>
+#include <utility>
+
+// Owner: Nguyễn Xuân Đồng (DON-03, DON-04 — YC4)
+
+namespace dsa {
+
+void AlternativeSuggestion::setDependencies(AlternativeSuggestionDeps deps) {
+    deps_ = std::move(deps);
+}
+
+std::vector<LopHocPhan*> AlternativeSuggestion::suggestAlternatives(
+    const HoSoSinhVien& sv,
+    const std::string& maLopHienTai) const {
+    if (maLopHienTai.empty() || !deps_.findClass || !deps_.getClassesByMaMon ||
+        !deps_.readClassView || !deps_.isEligible) {
+        return {};
+    }
+
+    LopHocPhan* current = deps_.findClass(maLopHienTai);
+    if (current == nullptr) {
+        return {};
+    }
+
+    AlternativeClassView currentView;
+    if (!deps_.readClassView(current, currentView) || !currentView.isOpen ||
+        currentView.maMon.empty()) {
+        return {};
+    }
+
+    // Chỉ đọc snapshot các lớp cùng MaMon từ chỉ mục; không sửa Heap/Waitlist/MC1.
+    const std::vector<LopHocPhan*> sameSubjectClasses =
+        deps_.getClassesByMaMon(currentView.maMon);
+
+    std::vector<std::pair<std::string, LopHocPhan*>> ranked;
+    std::unordered_set<std::string> seenMaLop;
+
+    for (LopHocPhan* candidate : sameSubjectClasses) {
+        if (candidate == nullptr || candidate == current) {
+            continue;
+        }
+
+        AlternativeClassView candidateView;
+        if (!deps_.readClassView(candidate, candidateView)) {
+            continue;
+        }
+
+        // Ràng buộc D2: cùng MaMon, khác MaLop, đang OPEN và còn chỗ.
+        if (candidateView.maLop.empty() || candidateView.maLop == currentView.maLop ||
+            candidateView.maMon != currentView.maMon ||
+            !candidateView.isOpen || !candidateView.hasAvailableSeat) {
+            continue;
+        }
+
+        if (!seenMaLop.insert(candidateView.maLop).second) {
+            continue;
+        }
+
+        // Tái sử dụng hoàn toàn bộ kiểm tra điều kiện YC2 (CTĐT, tín chỉ, TKB, môn trùng).
+        if (!deps_.isEligible(sv, candidate)) {
+            continue;
+        }
+
+        ranked.emplace_back(candidateView.maLop, candidate);
+    }
+
+    std::sort(ranked.begin(), ranked.end(),
+              [](const auto& a, const auto& b) { return a.first < b.first; });
+
+    std::vector<LopHocPhan*> result;
+    result.reserve(ranked.size());
+    for (auto& entry : ranked) {
+        result.push_back(entry.second);
+    }
+
+    return result;
+}
+
+}  // namespace dsa
+
+===== FILE: include\core\modules\CourseLookup.h =====
+#pragma once
+
+// Owner: Trần Văn Phú (PHU-02 — MC1)
+
+#include "core/models/Types.h"
+#include "core/repositories/CourseStore.h"
+
+#include <cstddef>
+#include <string>
+
+namespace dsa {
+
+class CourseLookup {
+public:
+    CourseLookup();
+    explicit CourseLookup(CourseStore& externalStore);
+    ~CourseLookup();
+
+    CourseLookup(const CourseLookup&) = delete;
+    CourseLookup& operator=(const CourseLookup&) = delete;
+
+    LopHocPhan* findClass(const std::string& maLop);
+    const LopHocPhan* findClass(const std::string& maLop) const;
+    bool insertClass(const LopHocPhan& lop);
+    bool removeClass(const std::string& maLop);
+    bool contains(const std::string& maLop) const;
+
+    void reserve(std::size_t expectedCount);
+    std::size_t size() const;
+
+private:
+    CourseStore ownedStore_;
+    CourseStore* store_;
+};
+
+}  // namespace dsa
+
+
+===== FILE: include\core\modules\CourseGroupIndex.h =====
+#pragma once
+
+// Owner: Cao Chí Tường (TUO-02)
+// Chỉ mục nhóm MaMon -> danh sách con trỏ LopHocPhan* (chỉ tham chiếu, không sở hữu).
+
+#include "core/models/Types.h"
+#include "core/structures/HashTable.h"
+
+#include <cstddef>
+#include <string>
+#include <vector>
+
+namespace dsa {
+
+class CourseGroupIndex {
+public:
+    CourseGroupIndex() = default;
+    ~CourseGroupIndex() = default;
+
+    CourseGroupIndex(const CourseGroupIndex&) = delete;
+    CourseGroupIndex& operator=(const CourseGroupIndex&) = delete;
+    CourseGroupIndex(CourseGroupIndex&& other) noexcept = default;
+    CourseGroupIndex& operator=(CourseGroupIndex&& other) noexcept = default;
+
+    bool addClass(LopHocPhan* lop);
+    bool removeClass(const std::string& maMon, const std::string& maLop);
+    std::vector<LopHocPhan*> getClassesByCourse(const std::string& maMon) const;
+
+    void reserve(std::size_t expectedCourses);
+    void clear();
+
+    std::size_t size() const;
+    bool empty() const;
+
+private:
+    static std::string normalizeCode(const std::string& raw);
+
+    HashTable<std::vector<LopHocPhan*>> groups_;
+};
+
+}  // namespace dsa
+
+
+===== FILE: include\core\modules\EligibilityChecker.h =====
+#pragma once
+
+// Owner: Cao Chí Tường (TUO-03 — YC2)
+// Bộ kiểm tra điều kiện đăng ký dùng chung cho đăng ký chính thức, YC1 và YC4.
+
+#include "core/models/Types.h"
+
+#include <string>
+#include <vector>
+
+namespace dsa {
+
+class CourseGroupIndex;
+class CourseStore;
+class CurriculumStore;
+class EquivalenceManager;
+class ScheduleBitmask;
+
+template <typename V>
+class HashTable;
+
+class EligibilityChecker {
+public:
+    static constexpr int kDefaultCreditLimit = 28;
+
+    EligibilityChecker() = default;
+    ~EligibilityChecker() = default;
+
+    void setContext(const CurriculumStore* curriculumStore,
+                    const CourseStore* courseStore,
+                    EquivalenceManager* equivalenceManager,
+                    const ScheduleBitmask* scheduleBitmask,
+                    const CourseGroupIndex* courseGroupIndex = nullptr);
+
+    OperationResult checkEligibility(const HoSoSinhVien& sv,
+                                     const LopHocPhan& lop,
+                                     bool checkCapacity = true) const;
+
+    std::vector<LopHocPhan*> filterEligibleClasses(const HoSoSinhVien& sv,
+                                                   const std::vector<LopHocPhan*>& candidates) const;
+
+    std::vector<LopHocPhan*> filterEligibleClassesForStudent(const HoSoSinhVien& sv) const;
+
+private:
+    static std::string normalizeCode(const std::string& raw);
+    std::string canonicalCourseKey(const std::string& maMon) const;
+    bool isSameCourseGroup(const std::string& maMonA, const std::string& maMonB) const;
+    bool isCourseInStudentCurriculum(const std::string& maNganh,
+                                     const std::string& normalizedMaMon) const;
+    void buildExcludedCourses(const HoSoSinhVien& sv, HashTable<std::string>& excluded) const;
+    OperationResult checkEligibilityInternal(const HoSoSinhVien& sv,
+                                             const LopHocPhan& lop,
+                                             bool checkCapacity,
+                                             bool checkCurriculum,
+                                             const HashTable<std::string>* excludedCourses) const;
+
+    const CurriculumStore* curriculumStore_ = nullptr;
+    const CourseStore* courseStore_ = nullptr;
+    EquivalenceManager* equivalenceManager_ = nullptr;
+    const ScheduleBitmask* scheduleBitmask_ = nullptr;
+    const CourseGroupIndex* courseGroupIndex_ = nullptr;
+};
+
+}  // namespace dsa
+
+
+===== FILE: include\core\coordinator\RegistrationSystem.h =====
+#pragma once
+
+// Owner: Trần Văn Phú (PHU-06 — Giao diện bộ điều phối Core dùng chung)
+// Các thành viên triển khai nhóm hàm thuộc phạm vi của mình trong các tệp .cpp tương ứng:
+// - Phú:   src/core/coordinator/Registration.cpp
+// - Tường: src/core/coordinator/CourseAdministration.cpp
+// - Đồng:  src/core/coordinator/CapacityManagement.cpp
+
+#include "core/models/Types.h"
+#include "core/modules/AlternativeSuggestion.h"
+#include "core/modules/CourseGroupIndex.h"
+#include "core/modules/CourseLookup.h"
+#include "core/modules/CourseRangeIndex.h"
+#include "core/modules/EligibilityChecker.h"
+#include "core/modules/EquivalenceManager.h"
+#include "core/modules/OperationLog.h"
+#include "core/modules/OverloadManager.h"
+#include "core/modules/PrefixSearch.h"
+#include "core/modules/ScheduleBitmask.h"
+#include "core/modules/Waitlist.h"
+#include "core/repositories/CourseStore.h"
+#include "core/repositories/CurriculumStore.h"
+#include "core/repositories/StudentStore.h"
+
+#include <cstddef>
+#include <functional>
+#include <string>
+#include <vector>
+
+namespace dsa {
+
+// Callback tùy chọn phục vụ kiểm thử độc lập (mock) trước khi các module liên quan hoàn thiện.
+// Khi để trống, RegistrationSystem sẽ gọi trực tiếp vào các module thật của từng thành viên.
+struct CoreHooks {
+    std::function<HoSoSinhVien*(const std::string&)> findStudent;
+    std::function<OperationResult(const HoSoSinhVien&, const LopHocPhan&, bool)> checkEligibility;
+    std::function<bool(HoSoSinhVien&, const std::vector<KhungGioHoc>&)> addSchedule;
+    std::function<bool(HoSoSinhVien&, const std::vector<KhungGioHoc>&)> removeSchedule;
+    std::function<bool(const std::string&, const std::string&)> isEquivalent;
+    std::function<void(const std::string&, std::size_t)> onOverloadUpdate;
+    std::function<bool(const std::string&)> onOverloadRemove;
+    std::function<void(const std::string&)> onAvailabilityUpdate;
+    std::function<bool(const std::string&, const std::string&)> onRangeRemove;
+    std::function<bool(const std::string&, const std::string&)> onGroupRemove;
+    std::function<bool(const std::string&)> onPrefixRemove;
+};
+
+class RegistrationSystem {
+public:
+    RegistrationSystem();
+    ~RegistrationSystem();
+
+    RegistrationSystem(const RegistrationSystem&) = delete;
+    RegistrationSystem& operator=(const RegistrationSystem&) = delete;
+
+    // --- Nhóm hàm đăng ký & hủy lớp: Trần Văn Phú (Registration.cpp) ---
+    OperationResult registerCourse(const std::string& mssv, const std::string& maLop);
+    OperationResult joinWaitlist(const std::string& mssv,
+                                 const std::string& maLop,
+                                 const std::string& timestamp);
+    OperationResult leaveWaitlist(const std::string& mssv, const std::string& maLop);
+    OperationResult cancelRegistration(const std::string& mssv, const std::string& maLop);
+    int promoteWaitlistForClass(const std::string& maLop);
+    OperationResult cancelClass(const std::string& maLop);
+
+    // --- Nhóm hàm mở & cập nhật lớp: Cao Chí Tường (CourseAdministration.cpp) ---
+    OperationResult openClass(const LopHocPhan& lop);
+    OperationResult updateClass(const LopHocPhan& lop);
+
+    // --- Nhóm hàm điều tiết chỉ tiêu & xác nhận gợi ý: Nguyễn Xuân Đồng (CapacityManagement.cpp) ---
+    OperationResult closeClass(const std::string& maLop);
+    OperationResult increaseCapacity(const std::string& maLop, int newCapacity);
+    OperationResult confirmAlternativeRegistration(const std::string& mssv,
+                                                     const std::string& maLopThayThe);
+
+    // Truy cập kho dữ liệu gốc, nhật ký và cấu hình hook kiểm thử
+    CourseStore& courseStore();
+    const CourseStore& courseStore() const;
+    OperationLog& operationLog();
+    const OperationLog& operationLog() const;
+    void setHooks(CoreHooks hooks);
+
+private:
+    HoSoSinhVien* resolveStudent(const std::string& mssv);
+    OperationResult evaluateEligibility(const HoSoSinhVien& sv,
+                                        const LopHocPhan& lop,
+                                        bool checkCapacity) const;
+    bool coursesEquivalent(const std::string& maMonA, const std::string& maMonB);
+    Waitlist* getOrCreateWaitlist(LopHocPhan& lop);
+    void syncOverloadForClass(const LopHocPhan& lop);
+    void notifyAvailability(const std::string& maLop);
+    void cascadeRemoveFromRelatedWaitlists(HoSoSinhVien& sv,
+                                           const std::string& enrolledMaMon,
+                                           const std::string& enrolledMaLop);
+    void enrollStudentInClass(HoSoSinhVien& sv, LopHocPhan& lop);
+    void logOperation(const std::string& actionType,
+                      const std::string& relatedId,
+                      const std::string& status,
+                      const std::string& detail);
+
+    CourseStore courseStore_;
+    StudentStore studentStore_;
+    CurriculumStore curriculumStore_;
+    CourseLookup courseLookup_;
+    CourseRangeIndex rangeIndex_;
+    CourseGroupIndex groupIndex_;
+    EligibilityChecker eligibilityChecker_;
+    ScheduleBitmask scheduleBitmask_;
+    OverloadManager overloadManager_;
+    AlternativeSuggestion alternativeSuggestion_;
+    PrefixSearch prefixSearch_;
+    EquivalenceManager equivalenceManager_;
+    OperationLog operationLog_;
+    CoreHooks hooks_;
+};
+
+}  // namespace dsa
+
+
+===== FILE: src\core\coordinator\CapacityManagement.cpp =====
+#include "core/coordinator/RegistrationSystem.h"
+
+// Owner: Nguyễn Xuân Đồng (DON-04, DON-05)
+
+namespace dsa {
+
+OperationResult RegistrationSystem::closeClass(const std::string& maLop) {
+    if (maLop.empty()) {
+        logOperation("CLOSE_CLASS", maLop, "FAILED", "Mã lớp rỗng");
+        return {false, "INVALID_ARGUMENT", "Mã lớp không được rỗng"};
+    }
+
+    LopHocPhan* lop = courseLookup_.findClass(maLop);
+    if (lop == nullptr) {
+        logOperation("CLOSE_CLASS", maLop, "FAILED", "Không tìm thấy lớp học phần");
+        return {false, "CLASS_NOT_FOUND", "Không tìm thấy lớp học phần: " + maLop};
+    }
+
+    if (lop->trangThai == ClassStatus::CLOSED) {
+        logOperation("CLOSE_CLASS", maLop, "FAILED", "Lớp đã ở trạng thái CLOSED");
+        return {false, "ALREADY_CLOSED", "Lớp học phần đã ở trạng thái CLOSED: " + maLop};
+    }
+
+    lop->trangThai = ClassStatus::CLOSED;
+
+    // Gỡ khỏi Heap MC2b; tuyệt đối giữ nguyên waitlist và waitlistSize theo quy tắc CLOSED.
+    if (hooks_.onOverloadRemove) {
+        hooks_.onOverloadRemove(maLop);
+    } else {
+        overloadManager_.removeClass(maLop);
+    }
+
+    // Cập nhật bộ đếm lớp OPEN còn chỗ trên Trie (YC3).
+    notifyAvailability(maLop);
+
+    logOperation("CLOSE_CLASS", maLop, "OK",
+                 "Đã chuyển CLOSED, gỡ MC2b, cập nhật YC3; giữ nguyên danh sách chờ");
+    return {true, "OK", "Đã đóng lớp học phần: " + maLop};
+}
+
+OperationResult RegistrationSystem::increaseCapacity(const std::string& maLop, int newCapacity) {
+    if (maLop.empty()) {
+        logOperation("INCREASE_CAPACITY", maLop, "FAILED", "Mã lớp rỗng");
+        return {false, "INVALID_ARGUMENT", "Mã lớp không được rỗng"};
+    }
+
+    if (newCapacity <= 0) {
+        logOperation("INCREASE_CAPACITY", maLop, "FAILED",
+                     "Chỉ tiêu mới không hợp lệ: " + std::to_string(newCapacity));
+        return {false, "INVALID_CAPACITY", "Chỉ tiêu mới phải lớn hơn 0"};
+    }
+
+    LopHocPhan* lop = courseLookup_.findClass(maLop);
+    if (lop == nullptr) {
+        logOperation("INCREASE_CAPACITY", maLop, "FAILED", "Không tìm thấy lớp học phần");
+        return {false, "CLASS_NOT_FOUND", "Không tìm thấy lớp học phần: " + maLop};
+    }
+
+    const int oldCapacity = lop->chiTieu;
+    if (newCapacity <= oldCapacity) {
+        logOperation("INCREASE_CAPACITY", maLop, "FAILED",
+                     "Chỉ tiêu mới (" + std::to_string(newCapacity) +
+                         ") phải lớn hơn chỉ tiêu hiện tại (" + std::to_string(oldCapacity) + ")");
+        return {false, "INVALID_CAPACITY", "Chỉ tiêu mới phải lớn hơn chỉ tiêu hiện tại"};
+    }
+
+    lop->chiTieu = newCapacity;
+
+    // Theo quy tắc CLOSED: không xét đôn và không đưa lớp CLOSED quay lại Heap MC2b.
+    if (lop->trangThai == ClassStatus::CLOSED) {
+        if (hooks_.onOverloadRemove) {
+            hooks_.onOverloadRemove(maLop);
+        } else {
+            overloadManager_.removeClass(maLop);
+        }
+        notifyAvailability(maLop);
+
+        logOperation("INCREASE_CAPACITY", maLop, "OK",
+                     "Tăng chỉ tiêu lớp CLOSED từ " + std::to_string(oldCapacity) +
+                         " lên " + std::to_string(newCapacity) + "; không xét đôn");
+        return {true, "OK",
+                "Đã tăng chỉ tiêu lớp CLOSED " + maLop + " lên " + std::to_string(newCapacity) +
+                    " (không xét đôn)"};
+    }
+
+    // Gọi luồng xét đôn FIFO của Phú (tự tái kiểm tra YC2 và xóa dây chuyền).
+    const int promotedCount = promoteWaitlistForClass(maLop);
+
+    // Đồng bộ lại MC2b (waitlistSize == 0 sẽ tự bị loại khỏi Heap) và YC3.
+    syncOverloadForClass(*lop);
+    notifyAvailability(maLop);
+
+    logOperation("INCREASE_CAPACITY", maLop, "OK",
+                 "Tăng chỉ tiêu từ " + std::to_string(oldCapacity) +
+                     " lên " + std::to_string(newCapacity) +
+                     ", đã xét đôn " + std::to_string(promotedCount) + " sinh viên");
+    return {true, "OK",
+            "Đã tăng chỉ tiêu lớp " + maLop + " lên " + std::to_string(newCapacity) +
+                ", đã đôn " + std::to_string(promotedCount) + " sinh viên"};
+}
+
+OperationResult RegistrationSystem::confirmAlternativeRegistration(
+    const std::string& mssv,
+    const std::string& maLopThayThe) {
+    if (mssv.empty() || maLopThayThe.empty()) {
+        logOperation("CONFIRM_ALTERNATIVE", maLopThayThe, "FAILED",
+                     "MSSV hoặc mã lớp thay thế rỗng");
+        return {false, "INVALID_ARGUMENT", "MSSV và mã lớp thay thế không được rỗng"};
+    }
+
+    HoSoSinhVien* sv = resolveStudent(mssv);
+    if (sv == nullptr) {
+        logOperation("CONFIRM_ALTERNATIVE", maLopThayThe, "FAILED",
+                     "Không tìm thấy sinh viên: " + mssv);
+        return {false, "STUDENT_NOT_FOUND", "Không tìm thấy sinh viên: " + mssv};
+    }
+
+    LopHocPhan* target = courseLookup_.findClass(maLopThayThe);
+    if (target == nullptr) {
+        logOperation("CONFIRM_ALTERNATIVE", maLopThayThe, "FAILED",
+                     "Không tìm thấy lớp thay thế");
+        return {false, "CLASS_NOT_FOUND", "Không tìm thấy lớp thay thế: " + maLopThayThe};
+    }
+
+    if (target->trangThai != ClassStatus::OPEN) {
+        logOperation("CONFIRM_ALTERNATIVE", maLopThayThe, "FAILED",
+                     mssv + ": lớp thay thế đã CLOSED");
+        return {false, "CLASS_CLOSED", "Lớp thay thế đã đóng: " + maLopThayThe};
+    }
+
+    if (target->siSo >= target->chiTieu) {
+        logOperation("CONFIRM_ALTERNATIVE", maLopThayThe, "FAILED",
+                     mssv + ": lớp thay thế đã hết chỗ");
+        return {false, "CLASS_FULL", "Lớp thay thế đã hết chỗ: " + maLopThayThe};
+    }
+
+    // Ràng buộc D2: sinh viên phải đang chờ ở một lớp khác cùng MaMon.
+    bool hasMatchingWaitlist = false;
+    for (const auto& reg : sv->lopDangCho) {
+        if (reg.maLop == maLopThayThe) {
+            continue;
+        }
+        const LopHocPhan* waitingClass = courseLookup_.findClass(reg.maLop);
+        if (waitingClass != nullptr && waitingClass->maMon == target->maMon) {
+            hasMatchingWaitlist = true;
+            break;
+        }
+    }
+    if (!hasMatchingWaitlist) {
+        logOperation("CONFIRM_ALTERNATIVE", maLopThayThe, "FAILED",
+                     mssv + ": không có lớp chờ cùng mã môn " + target->maMon);
+        return {false, "INVALID_ALTERNATIVE",
+                "Sinh viên không có lớp đang chờ cùng mã môn " + target->maMon};
+    }
+
+    // Tái kiểm tra điều kiện tại thời điểm chốt qua YC2 (kèm checkCapacity = true).
+    const OperationResult eligibility = evaluateEligibility(*sv, *target, true);
+    if (!eligibility.ok) {
+        logOperation("CONFIRM_ALTERNATIVE", maLopThayThe, "FAILED",
+                     mssv + ": " + eligibility.code);
+        return eligibility;
+    }
+
+    // Ủy quyền toàn bộ việc cập nhật MC1/hồ sơ/YC1 (xóa dây chuyền)/MC2b/YC3 cho luồng chung.
+    const OperationResult regResult = registerCourse(mssv, maLopThayThe);
+    logOperation("CONFIRM_ALTERNATIVE", maLopThayThe, regResult.ok ? "OK" : "FAILED",
+                 mssv + ": " + regResult.code);
+    return regResult;
+}
+
+}  // namespace dsa
+
+===== FILE: src\core\coordinator\Registration.cpp =====
+#include "core/coordinator/RegistrationSystem.h"
+
+#include <algorithm>
+#include <utility>
+
+// Owner: Trần Văn Phú (PHU-04, PHU-05, PHU-06)
+
+namespace dsa {
+
+namespace {
+
+bool containsString(const std::vector<std::string>& items, const std::string& target) {
+    return std::find(items.begin(), items.end(), target) != items.end();
+}
+
+void removeString(std::vector<std::string>& items, const std::string& target) {
+    items.erase(std::remove(items.begin(), items.end(), target), items.end());
+}
+
+void removeWaitlistRecord(std::vector<WaitlistRegistration>& items, const std::string& maLop) {
+    items.erase(std::remove_if(items.begin(), items.end(),
+                               [&maLop](const WaitlistRegistration& r) {
+                                   return r.maLop == maLop;
+                               }),
+                items.end());
+}
+
+}  // namespace
+
+RegistrationSystem::RegistrationSystem() : courseLookup_(courseStore_) {}
+
+RegistrationSystem::~RegistrationSystem() {
+    // Giải phóng Waitlist* của từng lớp trước khi CourseStore hủy bản ghi LopHocPhan gốc.
+    courseStore_.forEach([](const std::string&, LopHocPhan* lop) {
+        if (lop != nullptr && lop->waitlist != nullptr) {
+            delete lop->waitlist;
+            lop->waitlist = nullptr;
+            lop->waitlistSize = 0;
+        }
+    });
+}
+
+CourseStore& RegistrationSystem::courseStore() {
+    return courseStore_;
+}
+
+const CourseStore& RegistrationSystem::courseStore() const {
+    return courseStore_;
+}
+
+OperationLog& RegistrationSystem::operationLog() {
+    return operationLog_;
+}
+
+const OperationLog& RegistrationSystem::operationLog() const {
+    return operationLog_;
+}
+
+void RegistrationSystem::setHooks(CoreHooks hooks) {
+    hooks_ = std::move(hooks);
+}
+
+HoSoSinhVien* RegistrationSystem::resolveStudent(const std::string& mssv) {
+    if (hooks_.findStudent) {
+        return hooks_.findStudent(mssv);
+    }
+    return studentStore_.findStudent(mssv);
+}
+
+OperationResult RegistrationSystem::evaluateEligibility(const HoSoSinhVien& sv,
+                                                        const LopHocPhan& lop,
+                                                        bool checkCapacity) const {
+    if (hooks_.checkEligibility) {
+        return hooks_.checkEligibility(sv, lop, checkCapacity);
+    }
+    return eligibilityChecker_.checkEligibility(sv, lop, checkCapacity);
+}
+
+bool RegistrationSystem::coursesEquivalent(const std::string& maMonA, const std::string& maMonB) {
+    if (maMonA == maMonB) {
+        return true;
+    }
+    if (hooks_.isEquivalent) {
+        return hooks_.isEquivalent(maMonA, maMonB);
+    }
+    return equivalenceManager_.isEquivalent(maMonA, maMonB);
+}
+
+Waitlist* RegistrationSystem::getOrCreateWaitlist(LopHocPhan& lop) {
+    if (lop.waitlist == nullptr) {
+        lop.waitlist = new Waitlist();
+    }
+    return lop.waitlist;
+}
+
+void RegistrationSystem::syncOverloadForClass(const LopHocPhan& lop) {
+    // Quy tắc CLOSED đã chốt: KHÔNG bao giờ đưa lớp CLOSED trở lại Heap (MC2b).
+    if (lop.trangThai != ClassStatus::OPEN) {
+        return;
+    }
+
+    if (lop.waitlistSize > 0) {
+        if (hooks_.onOverloadUpdate) {
+            hooks_.onOverloadUpdate(lop.maLop, lop.waitlistSize);
+        } else {
+            overloadManager_.upsertOrUpdate(lop.maLop, lop.waitlistSize);
+        }
+    } else {
+        if (hooks_.onOverloadRemove) {
+            hooks_.onOverloadRemove(lop.maLop);
+        } else {
+            overloadManager_.removeClass(lop.maLop);
+        }
+    }
+}
+
+void RegistrationSystem::notifyAvailability(const std::string& maLop) {
+    if (hooks_.onAvailabilityUpdate) {
+        hooks_.onAvailabilityUpdate(maLop);
+    } else {
+        prefixSearch_.updateAvailability(maLop);
+    }
+}
+
+void RegistrationSystem::logOperation(const std::string& actionType,
+                                      const std::string& relatedId,
+                                      const std::string& status,
+                                      const std::string& detail) {
+    operationLog_.append(OperationLogEntry{actionType, relatedId, "", status, detail});
+}
+
+void RegistrationSystem::enrollStudentInClass(HoSoSinhVien& sv, LopHocPhan& lop) {
+    lop.enrolledStudents.push_back(sv.mssv);
+    ++lop.siSo;
+    sv.lopChinhThuc.push_back(lop.maLop);
+    sv.tongTinChi += lop.tinChi;
+    if (hooks_.addSchedule) {
+        hooks_.addSchedule(sv, lop.lichHoc);
+    } else {
+        scheduleBitmask_.addSchedule(sv, lop.lichHoc);
+    }
+}
+
+void RegistrationSystem::cascadeRemoveFromRelatedWaitlists(HoSoSinhVien& sv,
+                                                           const std::string& enrolledMaMon,
+                                                           const std::string& enrolledMaLop) {
+    // Sao chép danh sách mã lớp đang chờ để tránh làm hỏng iterator khi sửa sv.lopDangCho.
+    const std::vector<WaitlistRegistration> pending = sv.lopDangCho;
+    for (const WaitlistRegistration& reg : pending) {
+        if (reg.maLop == enrolledMaLop) {
+            continue;
+        }
+        LopHocPhan* wClass = courseStore_.findClass(reg.maLop);
+        if (wClass == nullptr || wClass->waitlist == nullptr) {
+            continue;
+        }
+        if (!coursesEquivalent(wClass->maMon, enrolledMaMon)) {
+            continue;
+        }
+        if (!wClass->waitlist->contains(sv.mssv)) {
+            continue;
+        }
+
+        // Quy tắc CLOSED đã chốt: PHẢI ghi nhật ký trước khi xóa dây chuyền.
+        const bool isClosed = (wClass->trangThai == ClassStatus::CLOSED);
+        logOperation("CASCADE_REMOVE_WAITLIST", wClass->maLop, "OK",
+                     "Tu dong xoa " + sv.mssv + (isClosed ? " khoi hang cho CLOSED"
+                                                          : " khoi hang cho OPEN") +
+                         " do da co suat o " + enrolledMaLop);
+
+        wClass->waitlist->remove(sv.mssv);
+        wClass->waitlistSize = wClass->waitlist->size();
+        removeWaitlistRecord(sv.lopDangCho, wClass->maLop);
+
+        // Chỉ đồng bộ Heap MC2b nếu lớp đang OPEN; lớp CLOSED không đưa lại vào Heap.
+        if (!isClosed) {
+            syncOverloadForClass(*wClass);
+        }
+    }
+}
+
+OperationResult RegistrationSystem::registerCourse(const std::string& mssv,
+                                                   const std::string& maLop) {
+    LopHocPhan* lop = courseStore_.findClass(maLop);
+    if (lop == nullptr) {
+        logOperation("REGISTER_COURSE", maLop, "FAIL", "CLASS_NOT_FOUND: " + mssv);
+        return {false, "CLASS_NOT_FOUND", "Khong tim thay lop hoc phan"};
+    }
+
+    HoSoSinhVien* sv = resolveStudent(mssv);
+    if (sv == nullptr) {
+        logOperation("REGISTER_COURSE", maLop, "FAIL", "STUDENT_NOT_FOUND: " + mssv);
+        return {false, "STUDENT_NOT_FOUND", "Khong tim thay ho so sinh vien"};
+    }
+
+    if (lop->trangThai == ClassStatus::CLOSED) {
+        logOperation("REGISTER_COURSE", maLop, "FAIL", "CLASS_CLOSED: " + mssv);
+        return {false, "CLASS_CLOSED", "Lop hoc phan da dong"};
+    }
+
+    if (containsString(lop->enrolledStudents, mssv)) {
+        logOperation("REGISTER_COURSE", maLop, "FAIL", "ALREADY_ENROLLED: " + mssv);
+        return {false, "ALREADY_ENROLLED", "Sinh vien da dang ky chinh thuc lop nay"};
+    }
+
+    if (lop->siSo >= lop->chiTieu) {
+        logOperation("REGISTER_COURSE", maLop, "FAIL", "CLASS_FULL: " + mssv);
+        return {false, "CLASS_FULL", "Lop hoc phan da day"};
+    }
+
+    const OperationResult elig = evaluateEligibility(*sv, *lop, true);
+    if (!elig.ok) {
+        logOperation("REGISTER_COURSE", maLop, "FAIL", elig.code + ": " + mssv);
+        return elig;
+    }
+
+    // Nếu sinh viên đang chờ chính lớp này thì gỡ trước khi ghi danh chính thức
+    if (lop->waitlist != nullptr && lop->waitlist->contains(mssv)) {
+        logOperation("CASCADE_REMOVE_WAITLIST", maLop, "OK",
+                     "Go " + mssv + " khoi hang cho chinh lop " + maLop);
+        lop->waitlist->remove(mssv);
+        lop->waitlistSize = lop->waitlist->size();
+        removeWaitlistRecord(sv->lopDangCho, maLop);
+        syncOverloadForClass(*lop);
+    }
+
+    enrollStudentInClass(*sv, *lop);
+    cascadeRemoveFromRelatedWaitlists(*sv, lop->maMon, lop->maLop);
+    notifyAvailability(lop->maLop);
+    logOperation("REGISTER_COURSE", maLop, "OK", "Dang ky thanh cong: " + mssv);
+    return {true, "OK", "Dang ky chinh thuc thanh cong"};
+}
+
+OperationResult RegistrationSystem::joinWaitlist(const std::string& mssv,
+                                                 const std::string& maLop,
+                                                 const std::string& timestamp) {
+    LopHocPhan* lop = courseStore_.findClass(maLop);
+    if (lop == nullptr) {
+        logOperation("JOIN_WAITLIST", maLop, "FAIL", "CLASS_NOT_FOUND: " + mssv);
+        return {false, "CLASS_NOT_FOUND", "Khong tim thay lop hoc phan"};
+    }
+
+    HoSoSinhVien* sv = resolveStudent(mssv);
+    if (sv == nullptr) {
+        logOperation("JOIN_WAITLIST", maLop, "FAIL", "STUDENT_NOT_FOUND: " + mssv);
+        return {false, "STUDENT_NOT_FOUND", "Khong tim thay ho so sinh vien"};
+    }
+
+    // Quy tắc CLOSED đã chốt: không cho vào danh sách chờ.
+    if (lop->trangThai == ClassStatus::CLOSED) {
+        logOperation("JOIN_WAITLIST", maLop, "FAIL", "CLASS_CLOSED: " + mssv);
+        return {false, "CLASS_CLOSED", "Lop da dong, khong the vao danh sach cho"};
+    }
+
+    if (lop->siSo < lop->chiTieu) {
+        logOperation("JOIN_WAITLIST", maLop, "FAIL", "SEAT_AVAILABLE: " + mssv);
+        return {false, "SEAT_AVAILABLE", "Lop con cho, vui long dang ky chinh thuc"};
+    }
+
+    const OperationResult elig = evaluateEligibility(*sv, *lop, false);
+    if (!elig.ok) {
+        logOperation("JOIN_WAITLIST", maLop, "FAIL", elig.code + ": " + mssv);
+        return elig;
+    }
+
+    Waitlist* wl = getOrCreateWaitlist(*lop);
+    if (!wl->enqueue(mssv, timestamp)) {
+        logOperation("JOIN_WAITLIST", maLop, "FAIL", "ALREADY_IN_WAITLIST: " + mssv);
+        return {false, "ALREADY_IN_WAITLIST", "Sinh vien da nam trong danh sach cho"};
+    }
+
+    lop->waitlistSize = wl->size();
+    sv->lopDangCho.push_back(WaitlistRegistration{maLop, timestamp});
+    syncOverloadForClass(*lop);
+    logOperation("JOIN_WAITLIST", maLop, "OK", "Vao hang cho thanh cong: " + mssv);
+    return {true, "OK", "Vao danh sach cho thanh cong"};
+}
+
+OperationResult RegistrationSystem::leaveWaitlist(const std::string& mssv,
+                                                  const std::string& maLop) {
+    LopHocPhan* lop = courseStore_.findClass(maLop);
+    if (lop == nullptr) {
+        logOperation("LEAVE_WAITLIST", maLop, "FAIL", "CLASS_NOT_FOUND: " + mssv);
+        return {false, "CLASS_NOT_FOUND", "Khong tim thay lop hoc phan"};
+    }
+
+    HoSoSinhVien* sv = resolveStudent(mssv);
+    if (sv == nullptr) {
+        logOperation("LEAVE_WAITLIST", maLop, "FAIL", "STUDENT_NOT_FOUND: " + mssv);
+        return {false, "STUDENT_NOT_FOUND", "Khong tim thay ho so sinh vien"};
+    }
+
+    // Quy tắc CLOSED đã chốt: không cho rút tên thủ công.
+    if (lop->trangThai == ClassStatus::CLOSED) {
+        logOperation("LEAVE_WAITLIST", maLop, "FAIL", "CLASS_CLOSED_NO_MANUAL_LEAVE: " + mssv);
+        return {false, "CLASS_CLOSED_NO_MANUAL_LEAVE",
+                "Lop da dong, khong duoc rut ten thu cong khoi hang cho"};
+    }
+
+    if (lop->waitlist == nullptr || !lop->waitlist->remove(mssv)) {
+        logOperation("LEAVE_WAITLIST", maLop, "FAIL", "NOT_IN_WAITLIST: " + mssv);
+        return {false, "NOT_IN_WAITLIST", "Sinh vien khong co trong danh sach cho"};
+    }
+
+    lop->waitlistSize = lop->waitlist->size();
+    removeWaitlistRecord(sv->lopDangCho, maLop);
+    syncOverloadForClass(*lop);
+    logOperation("LEAVE_WAITLIST", maLop, "OK", "Rut khoi hang cho thanh cong: " + mssv);
+    return {true, "OK", "Rut khoi danh sach cho thanh cong"};
+}
+
+OperationResult RegistrationSystem::cancelRegistration(const std::string& mssv,
+                                                        const std::string& maLop) {
+    LopHocPhan* lop = courseStore_.findClass(maLop);
+    if (lop == nullptr) {
+        logOperation("CANCEL_REGISTRATION", maLop, "FAIL", "CLASS_NOT_FOUND: " + mssv);
+        return {false, "CLASS_NOT_FOUND", "Khong tim thay lop hoc phan"};
+    }
+
+    HoSoSinhVien* sv = resolveStudent(mssv);
+    if (sv == nullptr) {
+        logOperation("CANCEL_REGISTRATION", maLop, "FAIL", "STUDENT_NOT_FOUND: " + mssv);
+        return {false, "STUDENT_NOT_FOUND", "Khong tim thay ho so sinh vien"};
+    }
+
+    if (!containsString(lop->enrolledStudents, mssv)) {
+        logOperation("CANCEL_REGISTRATION", maLop, "FAIL", "NOT_ENROLLED: " + mssv);
+        return {false, "NOT_ENROLLED", "Sinh vien chua dang ky chinh thuc lop nay"};
+    }
+
+    removeString(lop->enrolledStudents, mssv);
+    if (lop->siSo > 0) {
+        --lop->siSo;
+    }
+    removeString(sv->lopChinhThuc, maLop);
+    sv->tongTinChi -= lop->tinChi;
+    if (sv->tongTinChi < 0) {
+        sv->tongTinChi = 0;
+    }
+    if (hooks_.removeSchedule) {
+        hooks_.removeSchedule(*sv, lop->lichHoc);
+    } else {
+        scheduleBitmask_.removeSchedule(*sv, lop->lichHoc);
+    }
+
+    logOperation("CANCEL_REGISTRATION", maLop, "OK", "Huy dang ky thanh cong: " + mssv);
+    promoteWaitlistForClass(maLop);
+    notifyAvailability(maLop);
+    return {true, "OK", "Huy dang ky thanh cong"};
+}
+
+int RegistrationSystem::promoteWaitlistForClass(const std::string& maLop) {
+    LopHocPhan* lop = courseStore_.findClass(maLop);
+    if (lop == nullptr || lop->trangThai == ClassStatus::CLOSED || lop->waitlist == nullptr) {
+        return 0;
+    }
+
+    int promoted = 0;
+    while (lop->siSo < lop->chiTieu && !lop->waitlist->empty()) {
+        WaitlistNode candidate;
+        if (!lop->waitlist->popFront(candidate)) {
+            break;
+        }
+        lop->waitlistSize = lop->waitlist->size();
+
+        HoSoSinhVien* sv = resolveStudent(candidate.mssv);
+        if (sv != nullptr) {
+            removeWaitlistRecord(sv->lopDangCho, maLop);
+        }
+        if (sv == nullptr) {
+            logOperation("PROMOTE_SKIP", maLop, "SKIP",
+                         "STUDENT_NOT_FOUND: " + candidate.mssv);
+            continue;
+        }
+
+        const OperationResult elig = evaluateEligibility(*sv, *lop, true);
+        if (!elig.ok) {
+            logOperation("PROMOTE_SKIP", maLop, "SKIP", elig.code + ": " + candidate.mssv);
+            continue;
+        }
+
+        enrollStudentInClass(*sv, *lop);
+        ++promoted;
+        logOperation("PROMOTE_WAITLIST", maLop, "OK",
+                     "Don FIFO thanh cong: " + candidate.mssv);
+        cascadeRemoveFromRelatedWaitlists(*sv, lop->maMon, lop->maLop);
+    }
+
+    syncOverloadForClass(*lop);
+    notifyAvailability(maLop);
+    return promoted;
+}
+
+OperationResult RegistrationSystem::cancelClass(const std::string& maLop) {
+    LopHocPhan* lop = courseStore_.findClass(maLop);
+    if (lop == nullptr) {
+        logOperation("CANCEL_CLASS", maLop, "FAIL", "CLASS_NOT_FOUND");
+        return {false, "CLASS_NOT_FOUND", "Khong tim thay lop hoc phan"};
+    }
+
+    // Lưu thông tin cần thiết trước khi giải phóng bản ghi gốc ở bước cuối.
+    const std::string maMon = lop->maMon;
+    const int tinChi = lop->tinChi;
+    const std::vector<KhungGioHoc> lichHoc = lop->lichHoc;
+    const std::vector<std::string> enrolled = lop->enrolledStudents;
+
+    // Bước 1: Gỡ TOÀN BỘ tham chiếu ở các chỉ mục phụ TRƯỚC (MC2a, MC2b, YC3, nhóm MaMon).
+    if (hooks_.onRangeRemove) {
+        hooks_.onRangeRemove(maMon, maLop);
+    } else {
+        rangeIndex_.remove(maMon, maLop);
+    }
+
+    if (hooks_.onOverloadRemove) {
+        hooks_.onOverloadRemove(maLop);
+    } else {
+        overloadManager_.removeClass(maLop);
+    }
+
+    if (hooks_.onPrefixRemove) {
+        hooks_.onPrefixRemove(maLop);
+    } else {
+        prefixSearch_.remove(maLop);
+    }
+
+    if (hooks_.onGroupRemove) {
+        hooks_.onGroupRemove(maMon, maLop);
+    } else {
+        groupIndex_.removeClass(maMon, maLop);
+    }
+
+    // Bước 2: Dọn Waitlist và gỡ mã lớp khỏi lopDangCho của từng sinh viên đang chờ.
+    if (lop->waitlist != nullptr) {
+        const std::vector<WaitlistNode> waiting = lop->waitlist->getWaitingStudents();
+        for (const WaitlistNode& node : waiting) {
+            HoSoSinhVien* sv = resolveStudent(node.mssv);
+            if (sv != nullptr) {
+                removeWaitlistRecord(sv->lopDangCho, maLop);
+            }
+        }
+        delete lop->waitlist;
+        lop->waitlist = nullptr;
+        lop->waitlistSize = 0;
+    }
+
+    // Bước 3: Dọn hồ sơ sinh viên đăng ký chính thức (liên kết 2 chiều, KHÔNG quét toàn bộ SV).
+    for (const std::string& mssv : enrolled) {
+        HoSoSinhVien* sv = resolveStudent(mssv);
+        if (sv == nullptr) {
+            continue;
+        }
+        removeString(sv->lopChinhThuc, maLop);
+        sv->tongTinChi -= tinChi;
+        if (sv->tongTinChi < 0) {
+            sv->tongTinChi = 0;
+        }
+        if (hooks_.removeSchedule) {
+            hooks_.removeSchedule(*sv, lichHoc);
+        } else {
+            scheduleBitmask_.removeSchedule(*sv, lichHoc);
+        }
+    }
+
+    // Bước 4: CourseStore giải phóng bản ghi LopHocPhan gốc sau cùng.
+    courseStore_.removeClass(maLop);
+    logOperation("CANCEL_CLASS", maLop, "OK", "Huy lop va don sach tham chieu thanh cong");
+    return {true, "OK", "Huy lop thanh cong"};
+}
+
+}  // namespace dsa
+
+
+===== FILE: benchmark\benchmark_main.cpp =====
+#include "core/coordinator/RegistrationSystem.h"
+
+#include <chrono>
+#include <cstdint>
+#include <iostream>
+
+// Owner: Trần Thành Công (CON-06 — Harness tổng hợp; giữ nguyên bài đo riêng của từng chủ module)
+
+int main() {
+    using Clock = std::chrono::steady_clock;
+
+    dsa::RegistrationSystem system;
+    (void)system;
+
+    const auto start = Clock::now();
+    volatile std::uint64_t sink = 0;
+    for (int i = 0; i < 10000; ++i) {
+        sink += static_cast<std::uint64_t>(i);
+    }
+    const auto end = Clock::now();
+
+    const auto elapsedNs =
+        std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count();
+
+    std::cout << "[Benchmark Harness M0] steady_clock san sang (baseline 10k loop: "
+              << elapsedNs << " ns)\n";
+    return 0;
+}
+
+
+===== FILE: benchmark\benchmark_mc1.cpp =====
+#include "core/models/Types.h"
+#include "core/repositories/CourseStore.h"
+
+#include <cassert>
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <iomanip>
+#include <iostream>
+#include <random>
+#include <string>
+#include <vector>
+
+// Owner: Trần Văn Phú (PHU-06 — Benchmark MC1 so với quét tuyến tính)
+// Quy chuẩn theo D2/D3 & Mục 5.3:
+// - 2 mốc quy mô cách nhau 10 lần: 10.000 và 100.000 lớp học phần.
+// - Cùng seed, cùng dữ liệu, cùng chuỗi 10.000 truy vấn (80% tồn tại, 20% không tồn tại).
+// - Đo thuần trong C++ bằng std::chrono::steady_clock, không tính I/O hay giao diện.
+
+namespace {
+
+using Clock = std::chrono::steady_clock;
+
+std::vector<dsa::LopHocPhan> generateDataset(std::size_t count) {
+    std::vector<dsa::LopHocPhan> classes;
+    classes.reserve(count);
+    for (std::size_t i = 0; i < count; ++i) {
+        dsa::LopHocPhan lop;
+        const std::size_t courseIdx = i % 500;
+        lop.maMon = "IT" + std::to_string(courseIdx);
+        lop.maLop = lop.maMon + ".L" + std::to_string(i);
+        lop.tenMon = "Mon hoc " + std::to_string(courseIdx);
+        lop.tinChi = 3;
+        lop.siSo = 0;
+        lop.chiTieu = 60;
+        lop.trangThai = dsa::ClassStatus::OPEN;
+        classes.push_back(lop);
+    }
+    return classes;
+}
+
+std::vector<std::string> generateQueries(const std::vector<dsa::LopHocPhan>& dataset,
+                                         std::size_t queryCount,
+                                         std::mt19937& rng) {
+    std::uniform_int_distribution<std::size_t> pickIndex(0, dataset.size() - 1);
+    std::uniform_int_distribution<int> hitRoll(0, 99);
+
+    std::vector<std::string> queries;
+    queries.reserve(queryCount);
+    for (std::size_t i = 0; i < queryCount; ++i) {
+        if (hitRoll(rng) < 80) {
+            queries.push_back(dataset[pickIndex(rng)].maLop);
+        } else {
+            queries.push_back("MISS_" + std::to_string(i));
+        }
+    }
+    return queries;
+}
+
+void runBenchmarkForScale(std::size_t classCount, std::size_t queryCount, std::uint32_t seed) {
+    std::mt19937 rng(seed);
+    const std::vector<dsa::LopHocPhan> dataset = generateDataset(classCount);
+    const std::vector<std::string> queries = generateQueries(dataset, queryCount, rng);
+
+    // 1. Đo Bulk Insert KHÔNG gọi reserve()
+    dsa::CourseStore storeNoReserve;
+    const auto tInsNoResStart = Clock::now();
+    for (const dsa::LopHocPhan& lop : dataset) {
+        storeNoReserve.insertClass(lop);
+    }
+    const auto tInsNoResEnd = Clock::now();
+    const double insNoResMs =
+        std::chrono::duration<double, std::milli>(tInsNoResEnd - tInsNoResStart).count();
+
+    // 2. Đo Bulk Insert CÓ gọi reserve(N)
+    dsa::CourseStore storeWithReserve;
+    const auto tInsResStart = Clock::now();
+    storeWithReserve.reserve(classCount);
+    for (const dsa::LopHocPhan& lop : dataset) {
+        storeWithReserve.insertClass(lop);
+    }
+    const auto tInsResEnd = Clock::now();
+    const double insResMs =
+        std::chrono::duration<double, std::milli>(tInsResEnd - tInsResStart).count();
+
+    // 3. Đo Linear Scan trên toàn bộ 10.000 truy vấn
+    volatile std::size_t linearHits = 0;
+    const auto tLinearStart = Clock::now();
+    for (const std::string& key : queries) {
+        for (const dsa::LopHocPhan& lop : dataset) {
+            if (lop.maLop == key) {
+                linearHits = linearHits + 1;
+                break;
+            }
+        }
+    }
+    const auto tLinearEnd = Clock::now();
+    const double linearMs =
+        std::chrono::duration<double, std::milli>(tLinearEnd - tLinearStart).count();
+    const double linearAvgNs =
+        std::chrono::duration<double, std::nano>(tLinearEnd - tLinearStart).count() /
+        static_cast<double>(queryCount);
+
+    // 4. Đo MC1 CourseStore (HashTable) trên CÙNG 10.000 truy vấn
+    volatile std::size_t hashHits = 0;
+    const auto tHashStart = Clock::now();
+    for (const std::string& key : queries) {
+        if (storeWithReserve.findClass(key) != nullptr) {
+            hashHits = hashHits + 1;
+        }
+    }
+    const auto tHashEnd = Clock::now();
+    const double hashMs =
+        std::chrono::duration<double, std::milli>(tHashEnd - tHashStart).count();
+    const double hashAvgNs =
+        std::chrono::duration<double, std::nano>(tHashEnd - tHashStart).count() /
+        static_cast<double>(queryCount);
+
+    // Đảm bảo hai phương pháp trả về số kết quả tìm thấy giống hệt nhau
+    const std::size_t hitsLinearCheck = linearHits;
+    const std::size_t hitsHashCheck = hashHits;
+    assert(hitsLinearCheck == hitsHashCheck);
+
+    const double speedup = hashMs > 0.0 ? (linearMs / hashMs) : 0.0;
+
+    std::cout << std::fixed << std::setprecision(3);
+    std::cout << "\n--- Quy mo N = " << classCount << " lop | " << queryCount
+              << " truy van (seed=" << seed << ") ---\n";
+    std::cout << "So luong tim thay (hit):    " << hitsHashCheck << " / " << queryCount << "\n";
+    std::cout << "Linear Scan tong / TB:      " << linearMs << " ms | " << linearAvgNs
+              << " ns/truy van\n";
+    std::cout << "MC1 HashTable tong / TB:    " << hashMs << " ms | " << hashAvgNs
+              << " ns/truy van\n";
+    std::cout << "He so tang toc (speedup):   " << speedup << "x\n";
+    std::cout << "Bulk Insert (khong reserve):" << insNoResMs << " ms\n";
+    std::cout << "Bulk Insert (co reserve):   " << insResMs << " ms\n";
+}
+
+}  // namespace
+
+int main() {
+    constexpr std::size_t kQueryCount = 10000;
+    constexpr std::uint32_t kSeed = 20261219;
+
+    std::cout << "=== Benchmark MC1 (CourseStore HashTable) vs Linear Scan ===\n";
+    runBenchmarkForScale(10000, kQueryCount, kSeed);
+    runBenchmarkForScale(100000, kQueryCount, kSeed);
+    std::cout << "\n[DONE] MC1 benchmark hoan tat.\n";
+    return 0;
+}
+
+
+===== FILE: tests\unit\test_IndexedMaxHeap.cpp =====
+#include <cassert>
+#include <string>
+#include "core/structures/IndexedMaxHeap.h"
+
+int main() {
+    dsa::IndexedMaxHeap heap;
+
+    // 1. Heap rỗng
+    assert(heap.empty());
+    assert(heap.size() == 0);
+    assert(heap.topClass().empty());
+    assert(!heap.remove("IT001"));
+
+    // 2. Thêm mới & đồng hạng (MaLop nhỏ hơn ưu tiên)
+    heap.upsert("IT003", 5);
+    heap.upsert("IT002", 5);
+    heap.upsert("IT001", 5);
+    assert(heap.size() == 3);
+    assert(heap.topClass() == "IT001");
+
+    // 3. Tăng / giảm ưu tiên
+    heap.upsert("IT003", 10);
+    assert(heap.topClass() == "IT003");
+    heap.upsert("IT003", 2);
+    assert(heap.topClass() == "IT001");
+
+    // 4. waitlistSize == 0 tự loại khỏi Heap
+    heap.upsert("IT001", 0);
+    assert(heap.size() == 2);
+    assert(heap.topClass() == "IT002");
+
+    // 5. Xóa phần tử cuối, giữa, đầu & thêm lại sau khi xóa
+    assert(heap.remove("IT003"));
+    assert(heap.size() == 1);
+    assert(heap.remove("IT002"));
+    assert(heap.empty());
+    heap.upsert("IT002", 7);
+    assert(heap.topClass() == "IT002");
+    assert(heap.remove("IT002"));
+
+    // 6. Kiểm tra ổn định idxPtr khi HashTable rehash nhiều lần
+    for (int i = 0; i < 2000; ++i) {
+        heap.upsert("L" + std::to_string(i), static_cast<std::size_t>(i % 50) + 1);
+    }
+    assert(heap.size() == 2000);
+    heap.upsert("L5", 999);
+    assert(heap.topClass() == "L5");
+    heap.upsert("L5", 0);
+    assert(heap.size() == 1999);
+    assert(heap.topClass() != "L5");
+
+    return 0;
+}
