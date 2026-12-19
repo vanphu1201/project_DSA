@@ -148,3 +148,8 @@ add_executable(test_equivalence_manager
 target_link_libraries(test_equivalence_manager PRIVATE course_registration_core)
 add_test(NAME EquivalenceManagerUnitTest COMMAND test_equivalence_manager)
 
+add_executable(test_json_io
+    tests/unit/test_json_io.cpp
+)
+target_link_libraries(test_json_io PRIVATE course_registration_core)
+add_test(NAME JsonIoUnitTest COMMAND test_json_io)
