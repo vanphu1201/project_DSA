@@ -17,18 +17,41 @@
 #include "core/modules/OverloadManager.h"
 #include "core/modules/PrefixSearch.h"
 #include "core/modules/ScheduleBitmask.h"
+#include "core/modules/Waitlist.h"
 #include "core/repositories/CourseStore.h"
 #include "core/repositories/CurriculumStore.h"
 #include "core/repositories/StudentStore.h"
 
+#include <cstddef>
+#include <functional>
 #include <string>
+#include <vector>
 
 namespace dsa {
 
+// Callback tùy chọn phục vụ kiểm thử độc lập (mock) trước khi các module liên quan hoàn thiện.
+// Khi để trống, RegistrationSystem sẽ gọi trực tiếp vào các module thật của từng thành viên.
+struct CoreHooks {
+    std::function<HoSoSinhVien*(const std::string&)> findStudent;
+    std::function<OperationResult(const HoSoSinhVien&, const LopHocPhan&, bool)> checkEligibility;
+    std::function<bool(HoSoSinhVien&, const std::vector<KhungGioHoc>&)> addSchedule;
+    std::function<bool(HoSoSinhVien&, const std::vector<KhungGioHoc>&)> removeSchedule;
+    std::function<bool(const std::string&, const std::string&)> isEquivalent;
+    std::function<void(const std::string&, std::size_t)> onOverloadUpdate;
+    std::function<bool(const std::string&)> onOverloadRemove;
+    std::function<void(const std::string&)> onAvailabilityUpdate;
+    std::function<bool(const std::string&, const std::string&)> onRangeRemove;
+    std::function<bool(const std::string&, const std::string&)> onGroupRemove;
+    std::function<bool(const std::string&)> onPrefixRemove;
+};
+
 class RegistrationSystem {
 public:
-    RegistrationSystem() = default;
-    ~RegistrationSystem() = default;
+    RegistrationSystem();
+    ~RegistrationSystem();
+
+    RegistrationSystem(const RegistrationSystem&) = delete;
+    RegistrationSystem& operator=(const RegistrationSystem&) = delete;
 
     // --- Nhóm hàm đăng ký & hủy lớp: Trần Văn Phú (Registration.cpp) ---
     OperationResult registerCourse(const std::string& mssv, const std::string& maLop);
@@ -37,6 +60,7 @@ public:
                                  const std::string& timestamp);
     OperationResult leaveWaitlist(const std::string& mssv, const std::string& maLop);
     OperationResult cancelRegistration(const std::string& mssv, const std::string& maLop);
+    int promoteWaitlistForClass(const std::string& maLop);
     OperationResult cancelClass(const std::string& maLop);
 
     // --- Nhóm hàm mở & cập nhật lớp: Cao Chí Tường (CourseAdministration.cpp) ---
@@ -49,7 +73,31 @@ public:
     OperationResult confirmAlternativeRegistration(const std::string& mssv,
                                                      const std::string& maLopThayThe);
 
+    // Truy cập kho dữ liệu gốc, nhật ký và cấu hình hook kiểm thử
+    CourseStore& courseStore();
+    const CourseStore& courseStore() const;
+    OperationLog& operationLog();
+    const OperationLog& operationLog() const;
+    void setHooks(CoreHooks hooks);
+
 private:
+    HoSoSinhVien* resolveStudent(const std::string& mssv);
+    OperationResult evaluateEligibility(const HoSoSinhVien& sv,
+                                        const LopHocPhan& lop,
+                                        bool checkCapacity) const;
+    bool coursesEquivalent(const std::string& maMonA, const std::string& maMonB);
+    Waitlist* getOrCreateWaitlist(LopHocPhan& lop);
+    void syncOverloadForClass(const LopHocPhan& lop);
+    void notifyAvailability(const std::string& maLop);
+    void cascadeRemoveFromRelatedWaitlists(HoSoSinhVien& sv,
+                                           const std::string& enrolledMaMon,
+                                           const std::string& enrolledMaLop);
+    void enrollStudentInClass(HoSoSinhVien& sv, LopHocPhan& lop);
+    void logOperation(const std::string& actionType,
+                      const std::string& relatedId,
+                      const std::string& status,
+                      const std::string& detail);
+
     CourseStore courseStore_;
     StudentStore studentStore_;
     CurriculumStore curriculumStore_;
@@ -63,6 +111,7 @@ private:
     PrefixSearch prefixSearch_;
     EquivalenceManager equivalenceManager_;
     OperationLog operationLog_;
+    CoreHooks hooks_;
 };
 
 }  // namespace dsa

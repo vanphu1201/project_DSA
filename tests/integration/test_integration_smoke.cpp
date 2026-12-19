@@ -6,10 +6,10 @@
 int main() {
     dsa::RegistrationSystem system;
 
-    // Gọi chéo qua cả 3 tệp coordinator (.cpp) để kiểm chứng liên kết build M0
+    // Gọi chéo qua cả 3 tệp coordinator (.cpp) để kiểm chứng liên kết build
     const dsa::OperationResult regRes = system.registerCourse("23520001", "IT001.O11");
     assert(!regRes.ok);
-    assert(regRes.code == "NOT_IMPLEMENTED");
+    assert(regRes.code == "CLASS_NOT_FOUND");
 
     dsa::LopHocPhan newClass;
     newClass.maLop = "IT001.O11";
