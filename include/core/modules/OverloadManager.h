@@ -7,6 +7,8 @@
 #include <utility>
 #include <vector>
 
+#include "core/structures/IndexedMaxHeap.h"
+
 namespace dsa {
 
 class OverloadManager {
@@ -18,6 +20,9 @@ public:
     void upsertOrUpdate(const std::string& maLop, std::size_t waitlistSize);
     bool removeClass(const std::string& maLop);
     std::vector<std::pair<std::string, std::size_t>> getActiveWaitlistClasses(std::size_t limit) const;
+
+private:
+    IndexedMaxHeap heap_;
 };
 
 }  // namespace dsa

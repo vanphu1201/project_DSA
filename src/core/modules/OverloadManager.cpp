@@ -1,31 +1,56 @@
 #include "core/modules/OverloadManager.h"
 
+#include <algorithm>
+#include <cstddef>
+
 // Owner: Nguyễn Xuân Đồng (DON-01, DON-02, DON-03 — MC2b)
 
 namespace dsa {
 
 std::string OverloadManager::getMostOverloaded() const {
-    // TODO(DON-02)
-    return {};
+    return heap_.topClass();
 }
 
 void OverloadManager::upsertOrUpdate(const std::string& maLop, std::size_t waitlistSize) {
-    // TODO(DON-02)
-    (void)maLop;
-    (void)waitlistSize;
+    if (maLop.empty()) {
+        return;
+    }
+    if (waitlistSize == 0) {
+        heap_.remove(maLop);
+        return;
+    }
+    heap_.upsert(maLop, waitlistSize);
 }
 
 bool OverloadManager::removeClass(const std::string& maLop) {
-    // TODO(DON-02)
-    (void)maLop;
-    return false;
+    return heap_.remove(maLop);
 }
 
 std::vector<std::pair<std::string, std::size_t>> OverloadManager::getActiveWaitlistClasses(
     std::size_t limit) const {
-    // TODO(DON-03): Trả về snapshot các lớp OPEN đang có chờ
-    (void)limit;
-    return {};
+    if (limit == 0 || heap_.empty()) {
+        return {};
+    }
+
+    auto result = heap_.snapshot();
+    if (result.empty()) {
+        return result;
+    }
+
+    const std::size_t count = std::min(limit, result.size());
+    std::partial_sort(
+        result.begin(),
+        result.begin() + static_cast<std::ptrdiff_t>(count),
+        result.end(),
+        [](const auto& a, const auto& b) {
+            if (a.second != b.second) {
+                return a.second > b.second;
+            }
+            return a.first < b.first;
+        });
+
+    result.resize(count);
+    return result;
 }
 
 }  // namespace dsa

@@ -144,5 +144,13 @@ namespace dsa {
             idx = best;
         }
     }
+    std::vector<std::pair<std::string, std::size_t>> IndexedMaxHeap::snapshot() const {
+    std::vector<std::pair<std::string, std::size_t>> out;
+    out.reserve(heap_.size());
+    for (const auto& node : heap_) {
+        out.emplace_back(node.maLop, node.waitlistSize);
+    }
+    return out;
+}
 
 }  // namespace dsa
