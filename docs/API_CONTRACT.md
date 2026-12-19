@@ -40,6 +40,26 @@ public:
 - **Quy ước `insert` đã chốt**: Khi khóa đã tồn tại, `insert(key, value)` **từ chối ghi đè**, trả về `false` và giữ nguyên giá trị cũ. Muốn cập nhật giá trị, gọi `V* p = findValue(key)` rồi gán `*p = newValue` trong O(1).
 - **Quyền sở hữu bộ nhớ**: `~HashTable()` và `clear()` chỉ giải phóng vỏ `Node`, **không** tự `delete` đối tượng mà `V` trỏ tới khi `V` là kiểu con trỏ. Copy bị cấm (`= delete`) để tránh double-free và lệch con trỏ `V*`; move được hỗ trợ (`noexcept`).
 
+### Ví dụ gọi nhanh `HashTable<V>` và `CourseStore` (dành cho cả nhóm)
+
+```cpp
+// 1. Dùng HashTable<int> cho IndexedMaxHeap (MC2b - Đồng):
+dsa::HashTable<int> posMap;
+posMap.reserve(10000);           // Bulk Load: cấp phát trước, tránh rehash lặp
+posMap.insert("IT001.O11", 0);   // false nếu trùng khóa
+int* idxPtr = posMap.findValue("IT001.O11"); // địa chỉ ổn định qua rehash
+if (idxPtr != nullptr) {
+    *idxPtr = 3;                 // cập nhật O(1) sau mỗi lần swap Heap
+}
+
+// 2. Dùng CourseStore (MC1 - Phú) để lưu bản ghi gốc & chia sẻ tham chiếu:
+dsa::CourseStore store;
+store.reserve(10000);
+dsa::LopHocPhan* lop = store.insertClass(newLop); // cấp phát duy nhất tại đây
+dsa::LopHocPhan* found = store.findClass("IT001.O11");
+// Các chỉ mục phụ (MC2a/MC2b/YC3) chỉ lưu con trỏ `found`, TUYỆT ĐỐI không delete.
+```
+
 ## 2. Giao diện các Module nghiệp vụ
 
 | Thành phần | Chủ sở hữu | Hàm public tối thiểu | Phạm vi & Ghi chú |

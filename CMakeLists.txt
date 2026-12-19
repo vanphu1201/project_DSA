@@ -64,6 +64,11 @@ add_executable(course_registration_bench
 )
 target_link_libraries(course_registration_bench PRIVATE course_registration_core)
 
+add_executable(benchmark_mc1
+    benchmark/benchmark_mc1.cpp
+)
+target_link_libraries(benchmark_mc1 PRIVATE course_registration_core)
+
 enable_testing()
 
 add_executable(test_unit_smoke
