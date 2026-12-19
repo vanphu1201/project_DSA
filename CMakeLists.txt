@@ -135,3 +135,16 @@ add_executable(test_capacity_management
 )
 target_link_libraries(test_capacity_management PRIVATE course_registration_core)
 add_test(NAME CapacityManagementIntegrationTest COMMAND test_capacity_management)
+
+add_executable(test_union_find
+    tests/unit/test_union_find.cpp
+)
+target_link_libraries(test_union_find PRIVATE course_registration_core)
+add_test(NAME UnionFindUnitTest COMMAND test_union_find)
+
+add_executable(test_equivalence_manager
+    tests/unit/test_equivalence_manager.cpp
+)
+target_link_libraries(test_equivalence_manager PRIVATE course_registration_core)
+add_test(NAME EquivalenceManagerUnitTest COMMAND test_equivalence_manager)
+
