@@ -95,3 +95,9 @@ add_executable(test_integration_smoke
 )
 target_link_libraries(test_integration_smoke PRIVATE course_registration_core)
 add_test(NAME IntegrationSmokeTest COMMAND test_integration_smoke)
+
+add_executable(test_core_registration
+    tests/integration/test_core_registration.cpp
+)
+target_link_libraries(test_core_registration PRIVATE course_registration_core)
+add_test(NAME CoreRegistrationIntegrationTest COMMAND test_core_registration)

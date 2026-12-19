@@ -392,9 +392,79 @@ int RegistrationSystem::promoteWaitlistForClass(const std::string& maLop) {
 }
 
 OperationResult RegistrationSystem::cancelClass(const std::string& maLop) {
-    // TODO(PHU-05): Sẽ cài đặt ở Bước 8
-    (void)maLop;
-    return {false, "NOT_IMPLEMENTED", "RegistrationSystem::cancelClass chưa cài đặt"};
+    LopHocPhan* lop = courseStore_.findClass(maLop);
+    if (lop == nullptr) {
+        logOperation("CANCEL_CLASS", maLop, "FAIL", "CLASS_NOT_FOUND");
+        return {false, "CLASS_NOT_FOUND", "Khong tim thay lop hoc phan"};
+    }
+
+    // Lưu thông tin cần thiết trước khi giải phóng bản ghi gốc ở bước cuối.
+    const std::string maMon = lop->maMon;
+    const int tinChi = lop->tinChi;
+    const std::vector<KhungGioHoc> lichHoc = lop->lichHoc;
+    const std::vector<std::string> enrolled = lop->enrolledStudents;
+
+    // Bước 1: Gỡ TOÀN BỘ tham chiếu ở các chỉ mục phụ TRƯỚC (MC2a, MC2b, YC3, nhóm MaMon).
+    if (hooks_.onRangeRemove) {
+        hooks_.onRangeRemove(maMon, maLop);
+    } else {
+        rangeIndex_.remove(maMon, maLop);
+    }
+
+    if (hooks_.onOverloadRemove) {
+        hooks_.onOverloadRemove(maLop);
+    } else {
+        overloadManager_.removeClass(maLop);
+    }
+
+    if (hooks_.onPrefixRemove) {
+        hooks_.onPrefixRemove(maLop);
+    } else {
+        prefixSearch_.remove(maLop);
+    }
+
+    if (hooks_.onGroupRemove) {
+        hooks_.onGroupRemove(maMon, maLop);
+    } else {
+        groupIndex_.removeClass(maMon, maLop);
+    }
+
+    // Bước 2: Dọn Waitlist và gỡ mã lớp khỏi lopDangCho của từng sinh viên đang chờ.
+    if (lop->waitlist != nullptr) {
+        const std::vector<WaitlistNode> waiting = lop->waitlist->getWaitingStudents();
+        for (const WaitlistNode& node : waiting) {
+            HoSoSinhVien* sv = resolveStudent(node.mssv);
+            if (sv != nullptr) {
+                removeWaitlistRecord(sv->lopDangCho, maLop);
+            }
+        }
+        delete lop->waitlist;
+        lop->waitlist = nullptr;
+        lop->waitlistSize = 0;
+    }
+
+    // Bước 3: Dọn hồ sơ sinh viên đăng ký chính thức (liên kết 2 chiều, KHÔNG quét toàn bộ SV).
+    for (const std::string& mssv : enrolled) {
+        HoSoSinhVien* sv = resolveStudent(mssv);
+        if (sv == nullptr) {
+            continue;
+        }
+        removeString(sv->lopChinhThuc, maLop);
+        sv->tongTinChi -= tinChi;
+        if (sv->tongTinChi < 0) {
+            sv->tongTinChi = 0;
+        }
+        if (hooks_.removeSchedule) {
+            hooks_.removeSchedule(*sv, lichHoc);
+        } else {
+            scheduleBitmask_.removeSchedule(*sv, lichHoc);
+        }
+    }
+
+    // Bước 4: CourseStore giải phóng bản ghi LopHocPhan gốc sau cùng.
+    courseStore_.removeClass(maLop);
+    logOperation("CANCEL_CLASS", maLop, "OK", "Huy lop va don sach tham chieu thanh cong");
+    return {true, "OK", "Huy lop thanh cong"};
 }
 
 }  // namespace dsa
