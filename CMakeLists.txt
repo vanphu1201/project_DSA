@@ -164,3 +164,8 @@ add_executable(benchmark_yc5
     benchmark/benchmark_yc5.cpp
 )
 target_link_libraries(benchmark_yc5 PRIVATE course_registration_core)
+add_executable(test_persistence_roundtrip
+    tests/integration/test_persistence_roundtrip.cpp
+)
+target_link_libraries(test_persistence_roundtrip PRIVATE course_registration_core)
+add_test(NAME PersistenceRoundtripIntegrationTest COMMAND test_persistence_roundtrip)
