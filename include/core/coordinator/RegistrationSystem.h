@@ -73,6 +73,12 @@ public:
     OperationResult confirmAlternativeRegistration(const std::string& mssv,
                                                      const std::string& maLopThayThe);
 
+    // --- Tích hợp Persistence / Bulk Load & Gợi ý thay thế ---
+    OperationResult loadFromDirectory(const std::string& inputDir);
+    OperationResult saveToDirectory(const std::string& outputDir) const;
+    std::vector<LopHocPhan*> suggestAlternatives(const std::string& mssv,
+                                                 const std::string& maLopHienTai);
+
     // Truy cập kho dữ liệu gốc, nhật ký và cấu hình hook kiểm thử
     CourseStore& courseStore();
     const CourseStore& courseStore() const;

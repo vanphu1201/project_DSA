@@ -1,4 +1,6 @@
+#include "core/coordinator/BulkLoader.h"
 #include "core/coordinator/RegistrationSystem.h"
+#include "persistence/JsonWriter.h"
 
 #include <algorithm>
 #include <utility>
@@ -27,7 +29,34 @@ void removeWaitlistRecord(std::vector<WaitlistRegistration>& items, const std::s
 
 }  // namespace
 
-RegistrationSystem::RegistrationSystem() : courseLookup_(courseStore_) {}
+RegistrationSystem::RegistrationSystem() : courseLookup_(courseStore_) {
+    // Nối context cho EligibilityChecker (YC2 - Tường).
+    eligibilityChecker_.setContext(&curriculumStore_, &courseStore_, &equivalenceManager_,
+                                   &scheduleBitmask_, &groupIndex_);
+
+    // Nối dependencies cho AlternativeSuggestion (YC4 - Đồng).
+    AlternativeSuggestionDeps altDeps;
+    altDeps.findClass = [this](const std::string& maLop) {
+        return courseStore_.findClass(maLop);
+    };
+    altDeps.getClassesByMaMon = [this](const std::string& maMon) {
+        return groupIndex_.getClassesByCourse(maMon);
+    };
+    altDeps.readClassView = [](const LopHocPhan* cls, AlternativeClassView& out) {
+        if (cls == nullptr) {
+            return false;
+        }
+        out.maLop = cls->maLop;
+        out.maMon = cls->maMon;
+        out.isOpen = (cls->trangThai == ClassStatus::OPEN);
+        out.hasAvailableSeat = (cls->siSo < cls->chiTieu);
+        return true;
+    };
+    altDeps.isEligible = [this](const HoSoSinhVien& sv, const LopHocPhan* candidate) {
+        return candidate != nullptr && evaluateEligibility(sv, *candidate, true).ok;
+    };
+    alternativeSuggestion_.setDependencies(std::move(altDeps));
+}
 
 RegistrationSystem::~RegistrationSystem() {
     // Giải phóng Waitlist* của từng lớp trước khi CourseStore hủy bản ghi LopHocPhan gốc.
@@ -465,6 +494,76 @@ OperationResult RegistrationSystem::cancelClass(const std::string& maLop) {
     courseStore_.removeClass(maLop);
     logOperation("CANCEL_CLASS", maLop, "OK", "Huy lop va don sach tham chieu thanh cong");
     return {true, "OK", "Huy lop thanh cong"};
+}
+
+OperationResult RegistrationSystem::loadFromDirectory(const std::string& inputDir) {
+    BulkLoadTargets targets;
+    targets.courseStore = &courseStore_;
+    targets.studentStore = &studentStore_;
+    targets.curriculumStore = &curriculumStore_;
+    targets.rangeIndex = &rangeIndex_;
+    targets.groupIndex = &groupIndex_;
+    targets.prefixSearch = &prefixSearch_;
+    targets.overloadManager = &overloadManager_;
+    targets.equivalenceManager = &equivalenceManager_;
+    targets.operationLog = &operationLog_;
+    targets.ensureWaitlist = [this](LopHocPhan& lop) { return getOrCreateWaitlist(lop); };
+    targets.addSchedule = [this](HoSoSinhVien& sv, const std::vector<KhungGioHoc>& lich) {
+        return scheduleBitmask_.addSchedule(sv, lich);
+    };
+    return BulkLoader().loadFromDirectory(inputDir, targets);
+}
+
+OperationResult RegistrationSystem::saveToDirectory(const std::string& outputDir) const {
+    std::vector<ExportClassRecord> classes;
+    courseStore_.forEach([&classes](const std::string&, const LopHocPhan* lop) {
+        if (lop == nullptr) {
+            return;
+        }
+        ExportClassRecord rec;
+        rec.lop = lop;
+        if (lop->waitlist != nullptr) {
+            const std::vector<WaitlistNode> waiting = lop->waitlist->getWaitingStudents();
+            rec.waitlist.reserve(waiting.size());
+            for (const WaitlistNode& node : waiting) {
+                rec.waitlist.push_back(WaitlistSnapshotItem{node.mssv, node.thoiDiemGhiDanh});
+            }
+        }
+        classes.push_back(std::move(rec));
+    });
+
+    std::vector<const HoSoSinhVien*> students;
+    std::vector<RegistrationStatusRecord> registrations;
+    studentStore_.forEach([&students, &registrations](const std::string&, const HoSoSinhVien* sv) {
+        if (sv == nullptr) {
+            return;
+        }
+        students.push_back(sv);
+        for (const std::string& maLop : sv->lopChinhThuc) {
+            registrations.push_back(RegistrationStatusRecord{sv->mssv, maLop, "ENROLLED", ""});
+        }
+        for (const WaitlistRegistration& reg : sv->lopDangCho) {
+            registrations.push_back(
+                RegistrationStatusRecord{sv->mssv, reg.maLop, "WAITING", reg.thoiDiemGhiDanh});
+        }
+    });
+
+    ExportPayload payload;
+    payload.classes = &classes;
+    payload.students = &students;
+    payload.equivalences = &equivalenceManager_.getOriginalRules();
+    payload.registrations = &registrations;
+    payload.logs = &operationLog_.entries();
+    return JsonWriter().exportOutputDirectory(outputDir, payload);
+}
+
+std::vector<LopHocPhan*> RegistrationSystem::suggestAlternatives(const std::string& mssv,
+                                                                 const std::string& maLopHienTai) {
+    HoSoSinhVien* sv = resolveStudent(mssv);
+    if (sv == nullptr) {
+        return {};
+    }
+    return alternativeSuggestion_.suggestAlternatives(*sv, maLopHienTai);
 }
 
 }  // namespace dsa
