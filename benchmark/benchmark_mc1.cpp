@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <random>
@@ -57,7 +58,21 @@ std::vector<std::string> generateQueries(const std::vector<dsa::LopHocPhan>& dat
     return queries;
 }
 
-void runBenchmarkForScale(std::size_t classCount, std::size_t queryCount, std::uint32_t seed) {
+struct BenchmarkRow {
+    std::size_t n = 0;
+    std::size_t ops = 0;
+    std::uint32_t seed = 0;
+    std::size_t hits = 0;
+    double buildNoReserveMs = 0.0;
+    double buildReserveMs = 0.0;
+    double mc1QueryMs = 0.0;
+    double mc1AvgNs = 0.0;
+    double linearQueryMs = 0.0;
+    double linearAvgNs = 0.0;
+    double speedup = 0.0;
+};
+
+BenchmarkRow runBenchmarkForScale(std::size_t classCount, std::size_t queryCount, std::uint32_t seed) {
     std::mt19937 rng(seed);
     const std::vector<dsa::LopHocPhan> dataset = generateDataset(classCount);
     const std::vector<std::string> queries = generateQueries(dataset, queryCount, rng);
@@ -134,6 +149,28 @@ void runBenchmarkForScale(std::size_t classCount, std::size_t queryCount, std::u
     std::cout << "He so tang toc (speedup):   " << speedup << "x\n";
     std::cout << "Bulk Insert (khong reserve):" << insNoResMs << " ms\n";
     std::cout << "Bulk Insert (co reserve):   " << insResMs << " ms\n";
+
+    return BenchmarkRow{classCount, queryCount, seed,       hitsHashCheck,
+                        insNoResMs, insResMs,   hashMs,     hashAvgNs,
+                        linearMs,   linearAvgNs, speedup};
+}
+
+bool writeCsv(const std::string& path, const std::vector<BenchmarkRow>& rows) {
+    std::ofstream out(path);
+    if (!out.is_open()) {
+        return false;
+    }
+
+    out << "N,ops,seed,hits,mc1_build_no_reserve_ms,mc1_build_reserve_ms,"
+           "mc1_query_ms,mc1_avg_ns,linear_query_ms,linear_avg_ns,speedup\n";
+    out << std::fixed << std::setprecision(3);
+    for (const BenchmarkRow& r : rows) {
+        out << r.n << "," << r.ops << "," << r.seed << "," << r.hits << ","
+            << r.buildNoReserveMs << "," << r.buildReserveMs << "," << r.mc1QueryMs << ","
+            << r.mc1AvgNs << "," << r.linearQueryMs << "," << r.linearAvgNs << "," << r.speedup
+            << "\n";
+    }
+    return true;
 }
 
 }  // namespace
@@ -141,10 +178,17 @@ void runBenchmarkForScale(std::size_t classCount, std::size_t queryCount, std::u
 int main() {
     constexpr std::size_t kQueryCount = 10000;
     constexpr std::uint32_t kSeed = 20261219;
+    const std::string csvPath = "benchmark/mc1_results.csv";
 
     std::cout << "=== Benchmark MC1 (CourseStore HashTable) vs Linear Scan ===\n";
-    runBenchmarkForScale(10000, kQueryCount, kSeed);
-    runBenchmarkForScale(100000, kQueryCount, kSeed);
-    std::cout << "\n[DONE] MC1 benchmark hoan tat.\n";
+    std::vector<BenchmarkRow> rows;
+    rows.push_back(runBenchmarkForScale(10000, kQueryCount, kSeed));
+    rows.push_back(runBenchmarkForScale(100000, kQueryCount, kSeed));
+
+    if (!writeCsv(csvPath, rows)) {
+        std::cerr << "[ERROR] Khong the ghi file CSV: " << csvPath << "\n";
+        return 1;
+    }
+    std::cout << "\n[DONE] Da xuat ket qua CSV: " << csvPath << "\n";
     return 0;
 }
