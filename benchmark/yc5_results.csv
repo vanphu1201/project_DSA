@@ -1,0 +1,3 @@
+V,E,query_count,group_count,equivalent_hits,group_reads,group_sample_count,build_ms,query_ms,query_ns_per_op,group_ms
+10000,7500,100000,2500,75000,40000,10000,2.253,6.810,68.098,0.906
+100000,75000,100000,25000,75000,40000,10000,32.766,14.438,144.377,1.736

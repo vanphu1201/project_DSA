@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <iomanip>
 #include <iostream>
+#include <fstream>
 #include <random>
 #include <string>
 #include <utility>
@@ -34,6 +35,23 @@ struct Operation {
     OpType type = OpType::GetMax;
     std::string maLop;
     std::size_t waitlistSize = 0;
+};
+
+struct BenchmarkRow {
+    std::size_t classCount;
+    std::size_t opCount;
+    std::uint32_t seed;
+    std::size_t maxOps;
+    std::size_t updateOps;
+    std::size_t removeZeroOps;
+    double buildMs;
+    double linearMs;
+    double linearAvgNs;
+    double heapMs;
+    double heapAvgNs;
+    double speedup;
+    std::size_t activeCount;
+    std::string lastMax;
 };
 
 bool hasHigherPriority(const std::string& aMaLop,
@@ -155,7 +173,10 @@ std::vector<Operation> generateOperations(const std::vector<ClassWaitlist>& data
     return ops;
 }
 
-bool runBenchmarkForScale(std::size_t classCount, std::size_t opCount, std::uint32_t seed) {
+bool runBenchmarkForScale(std::size_t classCount,
+                          std::size_t opCount,
+                          std::uint32_t seed,
+                          std::vector<BenchmarkRow>& rows) {
     std::mt19937 rng(seed);
     const std::vector<ClassWaitlist> dataset = generateDataset(classCount, rng);
 
@@ -243,7 +264,31 @@ bool runBenchmarkForScale(std::size_t classCount, std::size_t opCount, std::uint
     std::cout << "MC2b Heap tong / TB:        " << heapMs << " ms | " << heapAvgNs
               << " ns/thao tac\n";
     std::cout << "He so tang toc (speedup):   " << speedup << "x\n";
+    rows.push_back(BenchmarkRow{
+        classCount, opCount, seed, maxOps, updateOps, removeZeroOps,
+        buildMs, linearMs, linearAvgNs, heapMs, heapAvgNs, speedup,
+        heapActiveCount, heapTops.empty() ? std::string{} : heapTops.back()
+    });
     return true;
+}
+
+bool writeCsvResults(const std::string& csvPath, const std::vector<BenchmarkRow>& rows) {
+    std::ofstream csv(csvPath, std::ios::out | std::ios::trunc);
+    if (!csv.is_open()) {
+        return false;
+    }
+
+    csv << "N,ops,seed,max_ops,update_ops,remove_zero_ops,build_ms,"
+           "linear_ms,linear_avg_ns,mc2b_ms,mc2b_avg_ns,speedup,active_count,last_max\n";
+    csv << std::fixed << std::setprecision(3);
+    for (const BenchmarkRow& row : rows) {
+        csv << row.classCount << "," << row.opCount << "," << row.seed << ","
+            << row.maxOps << "," << row.updateOps << "," << row.removeZeroOps << ","
+            << row.buildMs << "," << row.linearMs << "," << row.linearAvgNs << ","
+            << row.heapMs << "," << row.heapAvgNs << "," << row.speedup << ","
+            << row.activeCount << "," << row.lastMax << "\n";
+    }
+    return csv.good();
 }
 
 }  // namespace
@@ -251,14 +296,22 @@ bool runBenchmarkForScale(std::size_t classCount, std::size_t opCount, std::uint
 int main() {
     constexpr std::size_t kOpCount = 10000;
     constexpr std::uint32_t kSeed = 20261219;
+    const std::string kCsvPath = "benchmark/mc2b_results.csv";
+    std::vector<BenchmarkRow> rows;
+    rows.reserve(2);
 
     std::cout << "=== Benchmark MC2b (OverloadManager IndexedMaxHeap) vs Linear Scan ===\n";
-    if (!runBenchmarkForScale(10000, kOpCount, kSeed)) {
+    if (!runBenchmarkForScale(10000, kOpCount, kSeed, rows)) {
         return 1;
     }
-    if (!runBenchmarkForScale(100000, kOpCount, kSeed)) {
+    if (!runBenchmarkForScale(100000, kOpCount, kSeed, rows)) {
         return 1;
     }
+    if (!writeCsvResults(kCsvPath, rows)) {
+        std::cerr << "[ERROR] Khong the ghi file CSV: " << kCsvPath << "\n";
+        return 1;
+    }
+    std::cout << "\nDa xuat so lieu ra: " << kCsvPath << "\n";
     std::cout << "\n[DONE] MC2b benchmark hoan tat.\n";
     return 0;
 }
