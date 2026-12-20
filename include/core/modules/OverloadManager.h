@@ -22,6 +22,8 @@ public:
     bool removeClass(const std::string& maLop);
     std::vector<std::pair<std::string, std::size_t>> getActiveWaitlistClasses(std::size_t limit) const;
 
+    const IndexedMaxHeap& heap() const { return heap_; }
+
     // DON-06: snapshot chi tiết và trace sự kiện sift cho giao diện web (không lộ con trỏ thô)
     std::vector<HeapSnapshotEntry> getHeapSnapshot() const;
     void setTraceEnabled(bool enabled);
