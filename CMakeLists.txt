@@ -69,6 +69,11 @@ add_executable(benchmark_mc1
 )
 target_link_libraries(benchmark_mc1 PRIVATE course_registration_core)
 
+add_executable(benchmark_mc2a
+    benchmark/benchmark_mc2a.cpp
+)
+target_link_libraries(benchmark_mc2a PRIVATE course_registration_core)
+
 add_executable(benchmark_mc2b
     benchmark/benchmark_mc2b.cpp
 )

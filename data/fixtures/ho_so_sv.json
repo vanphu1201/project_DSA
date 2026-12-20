@@ -1,33 +1,110 @@
 {
   "students": [
     {
-      "mssv": "23520001",
+      "mssv": "22110001",
       "hoTen": "Nguyen Minh An",
-      "maNganh": "CNTT",
-      "monDaDat": ["MA001"],
-      "lopChinhThuc": ["IT001.O11"],
-      "lopDangCho": [],
-      "gioiHanTinChi": 20
-    },
-    {
-      "mssv": "23520002",
-      "hoTen": "Le Hoang Binh",
-      "maNganh": "CNTT",
+      "maNganh": "7480201V",
       "monDaDat": [],
-      "lopChinhThuc": ["IT001.O11", "IT003.O11"],
-      "lopDangCho": [],
-      "gioiHanTinChi": 20
-    },
-    {
-      "mssv": "23520003",
-      "hoTen": "Tran Thu Cuc",
-      "maNganh": "KTPM",
-      "monDaDat": [],
-      "lopChinhThuc": ["IT001.O12", "SE101.O11"],
+      "lopChinhThuc": ["WEBD3306_01", "MATH1301_01", "ENGL1101_01", "OOP2201_01", "DBSY2302_01"],
       "lopDangCho": [
-        { "maLop": "IT001.O11", "thoiDiemGhiDanh": "2026-12-18T08:00:00" }
+        { "maLop": "PRG1101_02", "thoiDiemGhiDanh": "2026-12-20T08:05:00" },
+        { "maLop": "DSA2301_01", "thoiDiemGhiDanh": "2026-12-20T08:10:00" },
+        { "maLop": "DSA2301_03", "thoiDiemGhiDanh": "2026-12-20T08:01:00" }
       ],
-      "gioiHanTinChi": 20
+      "gioiHanTinChi": 28
+    },
+    {
+      "mssv": "22110002",
+      "hoTen": "Le Hoang Binh",
+      "maNganh": "7480201V",
+      "monDaDat": ["POLI1102"],
+      "lopChinhThuc": ["PRG1101_02", "DSA2301_01"],
+      "lopDangCho": [],
+      "gioiHanTinChi": 28
+    },
+    {
+      "mssv": "22110003",
+      "hoTen": "Tran Thu Cuc",
+      "maNganh": "7480201V",
+      "monDaDat": ["OSYS2303"],
+      "lopChinhThuc": ["PRG1101_02", "DSA2301_01"],
+      "lopDangCho": [
+        { "maLop": "DBSY2302_01", "thoiDiemGhiDanh": "2026-12-20T08:20:00" },
+        { "maLop": "DSA2301_03", "thoiDiemGhiDanh": "2026-12-20T08:02:00" }
+      ],
+      "gioiHanTinChi": 28
+    },
+    {
+      "mssv": "22110004",
+      "hoTen": "Pham Quoc Dung",
+      "maNganh": "7480201V",
+      "monDaDat": [],
+      "lopChinhThuc": ["PRG1101_01", "DSA2301_02"],
+      "lopDangCho": [
+        { "maLop": "DBSY2302_01", "thoiDiemGhiDanh": "2026-12-20T08:03:00" },
+        { "maLop": "DSA2301_03", "thoiDiemGhiDanh": "2026-12-20T08:04:00" }
+      ],
+      "gioiHanTinChi": 28
+    },
+    {
+      "mssv": "22110005",
+      "hoTen": "Vo Thi Em",
+      "maNganh": "7480201V",
+      "monDaDat": [],
+      "lopChinhThuc": ["DBSY2302_01", "CNET2304_01"],
+      "lopDangCho": [
+        { "maLop": "PRG1101_02", "thoiDiemGhiDanh": "2026-12-20T08:01:00" },
+        { "maLop": "DSA2301_01", "thoiDiemGhiDanh": "2026-12-20T08:02:00" },
+        { "maLop": "DSA2301_03", "thoiDiemGhiDanh": "2026-12-20T08:00:00" }
+      ],
+      "gioiHanTinChi": 28
+    },
+    {
+      "mssv": "22110006",
+      "hoTen": "Do Minh Giang",
+      "maNganh": "7480201V",
+      "monDaDat": [],
+      "lopChinhThuc": ["DSA2301_03"],
+      "lopDangCho": [
+        { "maLop": "DSA2301_01", "thoiDiemGhiDanh": "2026-12-20T08:06:00" }
+      ],
+      "gioiHanTinChi": 28
+    },
+    {
+      "mssv": "22110007",
+      "hoTen": "Bui Anh Hoa",
+      "maNganh": "7340101V",
+      "monDaDat": [],
+      "lopChinhThuc": ["ECON1101_01"],
+      "lopDangCho": [],
+      "gioiHanTinChi": 28
+    },
+    {
+      "mssv": "22110008",
+      "hoTen": "Hoang Van Khanh",
+      "maNganh": "7340101V",
+      "monDaDat": [],
+      "lopChinhThuc": ["ECON1101_01"],
+      "lopDangCho": [],
+      "gioiHanTinChi": 28
+    },
+    {
+      "mssv": "22110009",
+      "hoTen": "Nguyen Thi Linh",
+      "maNganh": "7580201V",
+      "monDaDat": [],
+      "lopChinhThuc": ["STRC2201_01"],
+      "lopDangCho": [],
+      "gioiHanTinChi": 28
+    },
+    {
+      "mssv": "22110010",
+      "hoTen": "Dang Quoc Nam",
+      "maNganh": "7580201V",
+      "monDaDat": [],
+      "lopChinhThuc": ["STRC2201_01"],
+      "lopDangCho": [],
+      "gioiHanTinChi": 28
     }
   ]
 }
