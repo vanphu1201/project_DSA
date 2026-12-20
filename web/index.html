@@ -3,45 +3,373 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Trực quan hóa DSA - Hệ thống Đăng ký Học phần</title>
+    <title>Hệ thống Đăng ký Học phần</title>
     <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-    <header class="header">
-        <h1>Trực quan hóa Core: Heap (MC2b) &amp; Waitlist DLL (YC1)</h1>
-        <p class="subtitle">Hiển thị từ snapshot/trace xuất ra bởi C++ Core (không tự xử lý DSA trên trình duyệt)</p>
+    <header class="page-header">
+        <div class="container header-row">
+            <div>
+                <h1>Hệ thống Đăng ký Học phần</h1>
+                <p id="metaSummary" class="subtitle">Đang kết nối C++ Core...</p>
+            </div>
+            <nav class="tabs" aria-label="Điều hướng chính">
+                <button type="button" class="tab-btn active" data-tab="student">Sinh viên</button>
+                <button type="button" class="tab-btn" data-tab="admin">Phòng Đào tạo</button>
+                <button type="button" class="tab-btn" data-tab="logs">Nhật ký thao tác</button>
+                <button type="button" class="tab-btn" data-tab="benchmark">Benchmark (CSV)</button>
+            </nav>
+        </div>
     </header>
 
     <main class="container">
-        <section class="controls">
-            <label class="file-btn">
-                Nạp file trace JSON
-                <input type="file" id="jsonInput" accept=".json" hidden />
-            </label>
-            <div class="step-controls">
-                <button id="btnPrev" type="button">← Bước trước</button>
-                <span id="stepCounter">Bước 0 / 0</span>
-                <button id="btnNext" type="button">Bước tiếp →</button>
-                <button id="btnReset" type="button">Đặt lại</button>
+        <div id="globalNotice" class="notice" hidden></div>
+
+        <!-- TAB 1: SINH VIÊN -->
+        <section id="tab-student" class="tab-panel active">
+            <div class="card">
+                <div class="row-between">
+                    <div class="form-inline">
+                        <label for="studentSelect" class="field-label">Sinh viên:</label>
+                        <select id="studentSelect" class="input"></select>
+                        <button id="btnLoadStudent" type="button" class="btn btn-primary">Tải hồ sơ</button>
+                    </div>
+                    <span id="studentCreditsSummary" class="meta-text"></span>
+                </div>
+                <div id="studentProfileBox" class="profile-grid"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Tra cứu &amp; Lọc lớp học phần</h2>
+                <div class="filter-stack">
+                    <div class="form-inline">
+                        <label for="inpFindClass" class="field-label">Tra chính xác (MC1):</label>
+                        <input id="inpFindClass" class="input mono" placeholder="VD: IT001.O11" />
+                        <button id="btnFindClass" type="button" class="btn">Tìm lớp</button>
+                    </div>
+
+                    <div class="form-inline">
+                        <label for="inpPrefix" class="field-label">Tìm tiền tố (YC3):</label>
+                        <input id="inpPrefix" class="input mono" placeholder="VD: IT" />
+                        <label for="inpPrefixLimit" class="field-label">K:</label>
+                        <input id="inpPrefixLimit" class="input input-xs mono" type="number" min="1" value="10" />
+                        <button id="btnPrefixSearch" type="button" class="btn">Tìm tiền tố</button>
+                        <span class="hint-text">Trie mặc định chỉ trả lớp OPEN còn chỗ theo thứ tự từ điển.</span>
+                    </div>
+
+                    <div class="form-inline">
+                        <label for="inpRangeStart" class="field-label">Khoảng mã môn (MC2a):</label>
+                        <input id="inpRangeStart" class="input input-sm mono" placeholder="Từ (VD: IT001)" />
+                        <span class="meta-text">→</span>
+                        <input id="inpRangeEnd" class="input input-sm mono" placeholder="Đến (VD: IT003)" />
+                        <button id="btnRangeQuery" type="button" class="btn">Tra khoảng</button>
+                        <button id="btnFilterEligible" type="button" class="btn btn-primary">Lọc lớp đủ điều kiện (YC2)</button>
+                        <button id="btnShowAllClasses" type="button" class="btn">Tất cả lớp</button>
+                    </div>
+
+                    <div class="form-inline">
+                        <label for="inpEquivLookup" class="field-label">Nhóm tương đương (YC5):</label>
+                        <input id="inpEquivLookup" class="input input-sm mono" placeholder="Mã môn" />
+                        <button id="btnEquivGroup" type="button" class="btn">Xem nhóm</button>
+                        <input id="inpEquivA" class="input input-sm mono" placeholder="Môn A" />
+                        <input id="inpEquivB" class="input input-sm mono" placeholder="Môn B" />
+                        <button id="btnCheckEquiv" type="button" class="btn">Kiểm tra A - B</button>
+                    </div>
+                </div>
+                <div id="equivResultBox" class="inline-result" hidden></div>
+
+                <div class="table-wrap mt-12">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Mã lớp</th>
+                                <th>Mã môn</th>
+                                <th>Tên môn</th>
+                                <th>TC</th>
+                                <th>Lịch học</th>
+                                <th>Sĩ số / Chỉ tiêu</th>
+                                <th>Chờ</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentClassTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="two-col">
+                <div class="card">
+                    <h2 class="card-title">Lớp đã đăng ký chính thức</h2>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã lớp</th>
+                                    <th>Mã môn</th>
+                                    <th>TC</th>
+                                    <th>Lịch học</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="enrolledTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Danh sách đang chờ (Waitlist)</h2>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã lớp</th>
+                                    <th>Vị trí FIFO</th>
+                                    <th>Thời điểm</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentWaitlistTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="studentAltBox" class="sub-box" hidden>
+                        <div class="row-between">
+                            <h3 id="studentAltTitle" class="sub-heading">Gợi ý lớp thay thế (YC4)</h3>
+                            <button id="btnCloseAltBox" type="button" class="btn btn-sm">Đóng</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mã lớp thay thế</th>
+                                        <th>Lịch học</th>
+                                        <th>Sĩ số / Chỉ tiêu</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentAltTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Thời khóa biểu tuần (từ danh sách lớp chính thức)</h2>
+                <div class="table-wrap">
+                    <table class="data-table timetable" id="timetableGrid"></table>
+                </div>
             </div>
         </section>
 
-        <section class="step-info" id="stepInfo">
-            <div class="badge" id="stepType">INIT</div>
-            <div>
-                <h2 id="stepTitle">Chưa có dữ liệu</h2>
-                <p id="stepDesc"></p>
+        <!-- TAB 2: PHÒNG ĐÀO TẠO -->
+        <section id="tab-admin" class="tab-panel">
+            <div class="card">
+                <div class="row-between">
+                    <div>
+                        <h2 class="card-title">Lớp quá tải nhất &amp; Indexed Max-Heap (MC2b)</h2>
+                        <p id="mostOverloadedText" class="meta-text">Đang tải...</p>
+                    </div>
+                    <div class="form-inline">
+                        <button id="btnRefreshOverload" type="button" class="btn">Làm mới Heap</button>
+                        <button id="btnSaveAll" type="button" class="btn btn-primary">Lưu 5 file JSON ra data/output</button>
+                    </div>
+                </div>
+
+                <div class="two-col mt-12">
+                    <div>
+                        <h3 class="sub-heading">Mảng Heap (<code>index → MaLop</code>) — bấm dòng để xem Waitlist</h3>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>index</th>
+                                        <th>MaLop</th>
+                                        <th>waitlistSize</th>
+                                        <th>mappedIndex</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminHeapTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="row-between">
+                            <h3 class="sub-heading">Waitlist FIFO (YC1) — Lớp <code id="adminWaitlistClass">-</code></h3>
+                            <button id="btnPromoteSelected" type="button" class="btn btn-sm" disabled>Xét đôn FIFO</button>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>nodeId</th>
+                                        <th>MSSV</th>
+                                        <th>Thời điểm ghi danh</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminWaitlistBody"></tbody>
+                            </table>
+                        </div>
+                        <h3 class="sub-heading">Ánh xạ HashTable (<code>MSSV → nodeId</code>)</h3>
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>MSSV</th>
+                                        <th>nodeId</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminWaitlistMapBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Mở lớp mới / Cập nhật lớp học phần</h2>
+                <div class="form-grid">
+                    <label>Mã lớp <input id="frmMaLop" class="input mono" placeholder="VD: IT002.O11" /></label>
+                    <label>Mã môn <input id="frmMaMon" class="input mono" placeholder="VD: IT002" /></label>
+                    <label>Tên môn <input id="frmTenMon" class="input" placeholder="Lập trình hướng đối tượng" /></label>
+                    <label>Giảng viên <input id="frmGiangVien" class="input" placeholder="Nguyễn Văn B" /></label>
+                    <label>Mã khoa <input id="frmMaKhoa" class="input mono" placeholder="CNTT" /></label>
+                    <label>Tín chỉ <input id="frmTinChi" class="input mono" type="number" min="0" value="4" /></label>
+                    <label>Chỉ tiêu <input id="frmChiTieu" class="input mono" type="number" min="1" value="30" /></label>
+                </div>
+
+                <div class="mt-12">
+                    <div class="row-between">
+                        <span class="field-label">Khung giờ học (Thứ 2..8, Tiết 1..16):</span>
+                        <button id="btnAddSlotRow" type="button" class="btn btn-sm">+ Thêm khung giờ</button>
+                    </div>
+                    <div id="scheduleRows" class="slot-rows"></div>
+                </div>
+
+                <div class="form-inline mt-12">
+                    <button id="btnOpenClass" type="button" class="btn btn-primary">Mở lớp mới</button>
+                    <button id="btnUpdateClass" type="button" class="btn">Lưu cập nhật</button>
+                    <button id="btnResetClassForm" type="button" class="btn">Xóa trắng form</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="row-between">
+                    <h2 class="card-title">Quản lý toàn bộ lớp học phần</h2>
+                    <div class="form-inline">
+                        <input id="inpAdminFind" class="input input-sm mono" placeholder="Mã lớp (MC1)" />
+                        <button id="btnAdminFind" type="button" class="btn btn-sm">Tìm</button>
+                        <input id="inpAdminRangeStart" class="input input-sm mono" placeholder="Từ mã môn" />
+                        <input id="inpAdminRangeEnd" class="input input-sm mono" placeholder="Đến mã môn" />
+                        <button id="btnAdminRange" type="button" class="btn btn-sm">Khoảng</button>
+                        <button id="btnAdminAll" type="button" class="btn btn-sm">Tất cả</button>
+                    </div>
+                </div>
+
+                <div class="table-wrap mt-12">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Mã lớp</th>
+                                <th>Mã môn</th>
+                                <th>Tên môn</th>
+                                <th>TC</th>
+                                <th>Lịch học</th>
+                                <th>Sĩ số / Chỉ tiêu</th>
+                                <th>Chờ</th>
+                                <th>Trạng thái</th>
+                                <th>Quản trị</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminClassTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="two-col">
+                <div class="card">
+                    <h2 class="card-title">Quản lý học phần tương đương (YC5)</h2>
+                    <p class="hint-text">
+                        Lưu ý: nếu mở lớp thuộc mã môn mới hoàn toàn thì cần thêm mã môn vào danh mục hợp lệ trước khi gắn tương đương.
+                    </p>
+                    <div class="form-inline mt-8">
+                        <input id="inpAdminEqA" class="input input-sm mono" placeholder="MaMonA" />
+                        <input id="inpAdminEqB" class="input input-sm mono" placeholder="MaMonB" />
+                        <button id="btnAdminAddEq" type="button" class="btn btn-primary btn-sm">Thêm cặp tương đương</button>
+                        <button id="btnAdminCheckEq" type="button" class="btn btn-sm">Kiểm tra</button>
+                    </div>
+                    <div class="form-inline mt-8">
+                        <input id="inpAdminEqGroup" class="input input-sm mono" placeholder="Tra nhóm theo MaMon" />
+                        <button id="btnAdminEqGroup" type="button" class="btn btn-sm">Tra nhóm</button>
+                    </div>
+                    <div id="adminEquivResult" class="inline-result" hidden></div>
+                </div>
+
+                <div class="card">
+                    <div class="row-between">
+                        <h2 class="card-title">Rà soát lớp thay thế cuối đợt (YC4)</h2>
+                        <button id="btnReviewAllAlt" type="button" class="btn btn-primary btn-sm">Chạy rà soát toàn bộ</button>
+                    </div>
+                    <div class="table-wrap mt-12">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Lớp chờ</th>
+                                    <th>MSSV</th>
+                                    <th>Lớp thay thế gợi ý</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminReviewAltBody">
+                                <tr><td colspan="3" class="empty-cell">Bấm "Chạy rà soát toàn bộ" để xem gợi ý YC4.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <section class="panel">
-            <h2>1. Indexed Max-Heap (MC2b) — Ánh xạ <code>index → MaLop</code></h2>
-            <div id="heapArray" class="heap-array"></div>
+        <!-- TAB 3: NHẬT KÝ THAO TÁC -->
+        <section id="tab-logs" class="tab-panel">
+            <div class="card">
+                <div class="row-between">
+                    <h2 class="card-title">Nhật ký thao tác (OperationLog)</h2>
+                    <div class="form-inline">
+                        <input id="inpLogKeyword" class="input" placeholder="Lọc theo MSSV / MaLop / hành động..." />
+                        <button id="btnRefreshLogs" type="button" class="btn btn-primary">Làm mới</button>
+                    </div>
+                </div>
+                <div class="table-wrap mt-12">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Hành động</th>
+                                <th>Đối tượng</th>
+                                <th>Trạng thái</th>
+                                <th>Chi tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
         </section>
 
-        <section class="panel">
-            <h2>2. Waitlist Doubly Linked List (YC1) — Lớp <span id="waitlistClass">-</span></h2>
-            <div id="waitlistChain" class="dll-chain"></div>
+        <!-- TAB 4: BENCHMARK (CSV) -->
+        <section id="tab-benchmark" class="tab-panel">
+            <div class="card">
+                <div class="row-between">
+                    <h2 class="card-title">Benchmark hiệu năng (đọc file CSV xuất từ C++)</h2>
+                    <label class="btn btn-primary" for="csvInput">Chọn file CSV benchmark</label>
+                    <input id="csvInput" type="file" accept=".csv" multiple hidden />
+                </div>
+                <div id="benchmarkContainer" class="mt-12">
+                    <p class="empty-note">
+                        Chưa chọn file CSV. Hãy chọn một hoặc nhiều file kết quả đo như
+                        <code>benchmark/mc1_results.csv</code> hoặc <code>benchmark/yc3_results.csv</code>.
+                    </p>
+                </div>
+            </div>
         </section>
     </main>
 
