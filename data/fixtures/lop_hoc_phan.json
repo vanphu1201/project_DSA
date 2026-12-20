@@ -1,41 +1,83 @@
 {
   "classes": [
     {
-      "maLop": "IT001.O11",
-      "maMon": "IT001",
+      "maLop": "WEBD3306_01",
+      "maMon": "WEBD3306",
+      "tenMon": "Lap trinh Web",
+      "giangVien": "Nguyen Minh Tuan",
+      "maKhoa": "FIT",
+      "tinChi": 3,
+      "siSo": 1,
+      "chiTieu": 3,
+      "trangThai": "OPEN",
+      "lichHoc": [
+        { "thu": 3, "tietBatDau": 1, "tietKetThuc": 3 }
+      ]
+    },
+    {
+      "maLop": "PRG1101_02",
+      "maMon": "PRG1101",
       "tenMon": "Nhap mon lap trinh",
-      "giangVien": "Nguyen Van A",
-      "maKhoa": "CNTT",
-      "tinChi": 4,
+      "giangVien": "Tran Thu Ha",
+      "maKhoa": "FIT",
+      "tinChi": 3,
       "siSo": 2,
       "chiTieu": 2,
       "trangThai": "OPEN",
       "lichHoc": [
-        { "thu": 2, "tietBatDau": 1, "tietKetThuc": 3 }
+        { "thu": 2, "tietBatDau": 4, "tietKetThuc": 6 }
       ]
     },
     {
-      "maLop": "IT001.O12",
-      "maMon": "IT001",
-      "tenMon": "Nhap mon lap trinh",
-      "giangVien": "Tran Thi B",
-      "maKhoa": "CNTT",
-      "tinChi": 4,
+      "maLop": "MATH1301_01",
+      "maMon": "MATH1301",
+      "tenMon": "Toan cao cap 1",
+      "giangVien": "Le Hoang Nam",
+      "maKhoa": "FAS",
+      "tinChi": 3,
       "siSo": 1,
-      "chiTieu": 3,
+      "chiTieu": 4,
       "trangThai": "OPEN",
       "lichHoc": [
         { "thu": 4, "tietBatDau": 1, "tietKetThuc": 3 }
       ]
     },
     {
-      "maLop": "IT003.O11",
-      "maMon": "IT003",
+      "maLop": "CIRC1101_01",
+      "maMon": "CIRC1101",
+      "tenMon": "Mach dien 1",
+      "giangVien": "Pham Van Duc",
+      "maKhoa": "FEEE",
+      "tinChi": 3,
+      "siSo": 0,
+      "chiTieu": 3,
+      "trangThai": "OPEN",
+      "lichHoc": [
+        { "thu": 5, "tietBatDau": 1, "tietKetThuc": 3 }
+      ]
+    },
+    {
+      "maLop": "DSA2301_03",
+      "maMon": "DSA2301",
       "tenMon": "Cau truc du lieu va giai thuat",
-      "giangVien": "Le Van C",
-      "maKhoa": "CNTT",
-      "tinChi": 4,
+      "giangVien": "Pham Quoc Bao",
+      "maKhoa": "FIT",
+      "tinChi": 3,
       "siSo": 1,
+      "chiTieu": 2,
+      "trangThai": "CLOSED",
+      "lichHoc": [
+        { "thu": 6, "tietBatDau": 7, "tietKetThuc": 9 }
+      ]
+    },
+    {
+      "maLop": "ECON1101_01",
+      "maMon": "ECON1101",
+      "tenMon": "Kinh te vi mo",
+      "giangVien": "Hoang Mai Anh",
+      "maKhoa": "FE",
+      "tinChi": 3,
+      "siSo": 2,
       "chiTieu": 2,
       "trangThai": "OPEN",
       "lichHoc": [
@@ -43,31 +85,171 @@
       ]
     },
     {
-      "maLop": "SE101.O11",
-      "maMon": "SE101",
-      "tenMon": "Nhap mon cong nghe phan mem",
-      "giangVien": "Pham Van D",
-      "maKhoa": "KTPM",
+      "maLop": "PRG1101_01",
+      "maMon": "PRG1101",
+      "tenMon": "Nhap mon lap trinh",
+      "giangVien": "Tran Thu Ha",
+      "maKhoa": "FIT",
+      "tinChi": 3,
+      "siSo": 1,
+      "chiTieu": 3,
+      "trangThai": "OPEN",
+      "lichHoc": [
+        { "thu": 2, "tietBatDau": 1, "tietKetThuc": 3 }
+      ]
+    },
+    {
+      "maLop": "MECH2201_01",
+      "maMon": "MECH2201",
+      "tenMon": "Co hoc ky thuat",
+      "giangVien": "Do Van Hung",
+      "maKhoa": "FME",
+      "tinChi": 3,
+      "siSo": 0,
+      "chiTieu": 3,
+      "trangThai": "OPEN",
+      "lichHoc": [
+        { "thu": 4, "tietBatDau": 7, "tietKetThuc": 9 }
+      ]
+    },
+    {
+      "maLop": "DBSY2302_01",
+      "maMon": "DBSY2302",
+      "tenMon": "Co so du lieu",
+      "giangVien": "Nguyen Duc Thinh",
+      "maKhoa": "FIT",
       "tinChi": 3,
       "siSo": 2,
       "chiTieu": 2,
-      "trangThai": "CLOSED",
+      "trangThai": "OPEN",
       "lichHoc": [
         { "thu": 5, "tietBatDau": 7, "tietKetThuc": 9 }
       ]
     },
     {
-      "maLop": "MA001.O11",
-      "maMon": "MA001",
-      "tenMon": "Giai tich 1",
-      "giangVien": "Hoang Thi E",
-      "maKhoa": "TOAN",
+      "maLop": "PRG1101_03",
+      "maMon": "PRG1101",
+      "tenMon": "Nhap mon lap trinh",
+      "giangVien": "Bui Quang Minh",
+      "maKhoa": "FIT",
       "tinChi": 3,
       "siSo": 0,
       "chiTieu": 2,
+      "trangThai": "CLOSED",
+      "lichHoc": [
+        { "thu": 7, "tietBatDau": 1, "tietKetThuc": 3 }
+      ]
+    },
+    {
+      "maLop": "ENGL1101_01",
+      "maMon": "ENGL1101",
+      "tenMon": "Anh van 1",
+      "giangVien": "Vu Thi Lan",
+      "maKhoa": "FFL",
+      "tinChi": 3,
+      "siSo": 1,
+      "chiTieu": 4,
       "trangThai": "OPEN",
       "lichHoc": [
         { "thu": 6, "tietBatDau": 1, "tietKetThuc": 3 }
+      ]
+    },
+    {
+      "maLop": "DSA2301_01",
+      "maMon": "DSA2301",
+      "tenMon": "Cau truc du lieu va giai thuat",
+      "giangVien": "Pham Quoc Bao",
+      "maKhoa": "FIT",
+      "tinChi": 3,
+      "siSo": 2,
+      "chiTieu": 2,
+      "trangThai": "OPEN",
+      "lichHoc": [
+        { "thu": 2, "tietBatDau": 7, "tietKetThuc": 9 }
+      ]
+    },
+    {
+      "maLop": "OOP2201_01",
+      "maMon": "OOP2201",
+      "tenMon": "Lap trinh huong doi tuong",
+      "giangVien": "Nguyen Van A",
+      "maKhoa": "FIT",
+      "tinChi": 3,
+      "siSo": 1,
+      "chiTieu": 3,
+      "trangThai": "OPEN",
+      "lichHoc": [
+        { "thu": 3, "tietBatDau": 7, "tietKetThuc": 9 }
+      ]
+    },
+    {
+      "maLop": "PHYS1102_01",
+      "maMon": "PHYS1102",
+      "tenMon": "Vat ly 1",
+      "giangVien": "Dang Van Kien",
+      "maKhoa": "FAS",
+      "tinChi": 3,
+      "siSo": 0,
+      "chiTieu": 4,
+      "trangThai": "OPEN",
+      "lichHoc": [
+        { "thu": 4, "tietBatDau": 4, "tietKetThuc": 6 }
+      ]
+    },
+    {
+      "maLop": "CNET2304_01",
+      "maMon": "CNET2304",
+      "tenMon": "Mang may tinh",
+      "giangVien": "Le Thi Mai",
+      "maKhoa": "FIT",
+      "tinChi": 3,
+      "siSo": 1,
+      "chiTieu": 2,
+      "trangThai": "CLOSED",
+      "lichHoc": [
+        { "thu": 5, "tietBatDau": 4, "tietKetThuc": 6 }
+      ]
+    },
+    {
+      "maLop": "DSA2301_02",
+      "maMon": "DSA2301",
+      "tenMon": "Cau truc du lieu va giai thuat",
+      "giangVien": "Nguyen Van B",
+      "maKhoa": "FIT",
+      "tinChi": 3,
+      "siSo": 1,
+      "chiTieu": 3,
+      "trangThai": "OPEN",
+      "lichHoc": [
+        { "thu": 6, "tietBatDau": 4, "tietKetThuc": 6 }
+      ]
+    },
+    {
+      "maLop": "STRC2201_01",
+      "maMon": "STRC2201",
+      "tenMon": "Ket cau cong trinh",
+      "giangVien": "Tran Quoc Huy",
+      "maKhoa": "FCE",
+      "tinChi": 3,
+      "siSo": 2,
+      "chiTieu": 2,
+      "trangThai": "OPEN",
+      "lichHoc": [
+        { "thu": 7, "tietBatDau": 4, "tietKetThuc": 6 }
+      ]
+    },
+    {
+      "maLop": "SECU3301_01",
+      "maMon": "SECU3301",
+      "tenMon": "An toan thong tin",
+      "giangVien": "Vo Thanh Tam",
+      "maKhoa": "FIT",
+      "tinChi": 3,
+      "siSo": 0,
+      "chiTieu": 3,
+      "trangThai": "OPEN",
+      "lichHoc": [
+        { "thu": 8, "tietBatDau": 1, "tietKetThuc": 3 }
       ]
     }
   ]
