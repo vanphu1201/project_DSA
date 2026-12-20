@@ -109,7 +109,7 @@ add_executable(test_integration_smoke
     tests/integration/test_integration_smoke.cpp
 )
 target_link_libraries(test_integration_smoke PRIVATE course_registration_core)
-add_test(NAME IntegrationSmokeTest COMMAND test_integration_smoke)
+add_test(NAME IntegrationSmokeTest COMMAND test_integration_smoke WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_executable(test_core_registration
     tests/integration/test_core_registration.cpp
@@ -136,7 +136,7 @@ target_link_libraries(test_alternative_suggestion PRIVATE course_registration_co
 add_test(NAME AlternativeSuggestionUnitTest COMMAND test_alternative_suggestion)
 
 add_executable(test_capacity_management
-    tests/integration/test_capacity_management.cpp
+    tests/unit/test_capacity_management.cpp
 )
 target_link_libraries(test_capacity_management PRIVATE course_registration_core)
 add_test(NAME CapacityManagementIntegrationTest COMMAND test_capacity_management)
