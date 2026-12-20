@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <random>
@@ -34,6 +35,21 @@ struct QueryGroupStats {
     std::size_t totalResults = 0;
     double linearMs = 0.0;
     double mapMs = 0.0;
+};
+
+struct CsvRow {
+    std::size_t classCount = 0;
+    std::size_t queriesPerGroup = 0;
+    std::uint32_t seed = 0;
+    std::string queryGroup;
+    std::size_t queries = 0;
+    std::size_t totalResults = 0;
+    double avgResultsPerQuery = 0.0;
+    double buildMs = 0.0;
+    double linearMs = 0.0;
+    double mapMs = 0.0;
+    double mapAvgUs = 0.0;
+    double speedup = 0.0;
 };
 
 std::string formatCourseCode(std::size_t courseIdx) {
@@ -166,7 +182,8 @@ QueryGroupStats measureGroup(const std::string& label,
 
 void runBenchmarkForScale(std::size_t classCount,
                           std::size_t queriesPerGroup,
-                          std::uint32_t seed) {
+                          std::uint32_t seed,
+                          std::vector<CsvRow>& csvRows) {
     constexpr std::size_t kCourseDomain = 2000;
     std::mt19937 rng(seed);
 
@@ -233,11 +250,41 @@ void runBenchmarkForScale(std::size_t classCount,
         sumMapMs += g.mapMs;
         sumQueries += g.queryCount;
         sumResults += g.totalResults;
+
+        csvRows.push_back(CsvRow{
+            classCount,
+            queriesPerGroup,
+            seed,
+            g.label,
+            g.queryCount,
+            g.totalResults,
+            avgRes,
+            buildMs,
+            g.linearMs,
+            g.mapMs,
+            mapAvgUs,
+            speedup,
+        });
     }
 
     const double totalAvgRes = static_cast<double>(sumResults) / static_cast<double>(sumQueries);
     const double totalMapAvgUs = (sumMapMs * 1000.0) / static_cast<double>(sumQueries);
     const double totalSpeedup = (sumMapMs > 0.0) ? (sumLinearMs / sumMapMs) : 0.0;
+
+    csvRows.push_back(CsvRow{
+        classCount,
+        queriesPerGroup,
+        seed,
+        "TOTAL_800",
+        sumQueries,
+        sumResults,
+        totalAvgRes,
+        buildMs,
+        sumLinearMs,
+        sumMapMs,
+        totalMapAvgUs,
+        totalSpeedup,
+    });
 
     std::cout << std::string(94, '-') << "\n";
     std::cout << std::left << std::setw(26) << "TONG HOP (800 truy van)"
@@ -248,15 +295,51 @@ void runBenchmarkForScale(std::size_t classCount,
               << std::setw(11) << totalSpeedup << "x\n";
 }
 
+bool writeCsvResults(const std::string& csvPath, const std::vector<CsvRow>& rows) {
+    std::ofstream csv(csvPath, std::ios::out | std::ios::trunc);
+    if (!csv.is_open()) {
+        return false;
+    }
+
+    csv << "N,queries_per_group,seed,query_group,queries,total_results,"
+           "avg_results_per_query,build_ms,linear_ms,map_ms,map_avg_us,speedup\n";
+    csv << std::fixed << std::setprecision(3);
+
+    for (const CsvRow& r : rows) {
+        csv << r.classCount << ","
+            << r.queriesPerGroup << ","
+            << r.seed << ","
+            << r.queryGroup << ","
+            << r.queries << ","
+            << r.totalResults << ","
+            << r.avgResultsPerQuery << ","
+            << r.buildMs << ","
+            << r.linearMs << ","
+            << r.mapMs << ","
+            << r.mapAvgUs << ","
+            << r.speedup << "\n";
+    }
+    return csv.good();
+}
+
 }  // namespace
 
 int main() {
     constexpr std::size_t kQueriesPerGroup = 200;
     constexpr std::uint32_t kSeed = 20261219;
+    const std::string kCsvPath = "benchmark/mc2a_results.csv";
 
     std::cout << "=== Benchmark MC2a (CourseRangeIndex std::map) vs Linear Scan + Sort ===\n";
-    runBenchmarkForScale(10000, kQueriesPerGroup, kSeed);
-    runBenchmarkForScale(100000, kQueriesPerGroup, kSeed);
-    std::cout << "\n[DONE] MC2a benchmark hoan tat.\n";
+    std::vector<CsvRow> csvRows;
+    csvRows.reserve(10);
+    runBenchmarkForScale(10000, kQueriesPerGroup, kSeed, csvRows);
+    runBenchmarkForScale(100000, kQueriesPerGroup, kSeed, csvRows);
+
+    if (!writeCsvResults(kCsvPath, csvRows)) {
+        std::cerr << "[ERROR] Khong the ghi file CSV ket qua: " << kCsvPath << "\n";
+        return 1;
+    }
+
+    std::cout << "\n[DONE] MC2a benchmark hoan tat. Da xuat CSV: " << kCsvPath << "\n";
     return 0;
 }
