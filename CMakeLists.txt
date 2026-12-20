@@ -159,3 +159,8 @@ add_executable(test_bulk_loader
 )
 target_link_libraries(test_bulk_loader PRIVATE course_registration_core)
 add_test(NAME BulkLoaderUnitTest COMMAND test_bulk_loader)
+
+add_executable(benchmark_yc5
+    benchmark/benchmark_yc5.cpp
+)
+target_link_libraries(benchmark_yc5 PRIVATE course_registration_core)
