@@ -80,9 +80,12 @@ OperationResult RegistrationSystem::openClass(const LopHocPhan& lop) {
     }
 
     if (!prefixSearch_.insert(created)) {
-        // TODO(CON-01): Bật rollback (groupIndex -> rangeIndex -> courseStore)
-        // sau khi thống nhất hoàn toàn hành vi PrefixSearch::insert với Công.
-        logOperation("OPEN_CLASS", created->maLop, "WARN", "YC3_PREFIX_INSERT_PENDING");
+        // Rollback toàn bộ chỉ mục phụ theo thứ tự ngược lại trước khi gỡ bản ghi gốc ở MC1.
+        groupIndex_.removeClass(created->maMon, created->maLop);
+        rangeIndex_.remove(created->maMon, created->maLop);
+        courseStore_.removeClass(created->maLop);
+        logOperation("OPEN_CLASS", lop.maLop, "FAIL", "PREFIX_INDEX_INSERT_FAILED");
+        return {false, "PREFIX_INDEX_INSERT_FAILED", "Khong the gan lop vao chi muc YC3"};
     }
 
     logOperation("OPEN_CLASS", created->maLop, "OK", "Mo lop hoc phan thanh cong");
