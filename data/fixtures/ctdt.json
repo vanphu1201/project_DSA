@@ -1,12 +1,136 @@
 {
   "curricula": [
     {
-      "maNganh": "CNTT",
-      "maMonList": ["IT001", "IT002", "IT003", "IT004", "MA001"]
+      "maNganh": "7480201V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "PHIL1101", "POLI1102", "PRG1101", "DSA2301", "OOP2201", "DBSY2302", "OSYS2303", "CNET2304", "PROG1202", "AISE3301", "SEEN3305", "WEBD3306", "MDEV3307", "TEST3308", "CLOU3309"]
     },
     {
-      "maNganh": "KTPM",
-      "maMonList": ["IT001", "IT003", "SE101", "SE102", "MA001"]
+      "maNganh": "7480103V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "PHIL1101", "PRG1101", "DSA2301", "OOP2201", "DBSY2302", "PROG1202", "SEEN3305", "WEBD3306", "TEST3308", "ARCH2201", "COMP3301", "SOFT3302"]
+    },
+    {
+      "maNganh": "7480202V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "PHIL1101", "PRG1101", "DSA2301", "CNET2304", "SECU3301", "CRYP3302", "FORN3303", "NETD3304"]
+    },
+    {
+      "maNganh": "7460108V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "PRG1101", "DSA2301", "DBSY2302", "DATA3301", "STAT2201", "MLRN3302", "MINL3303"]
+    },
+    {
+      "maNganh": "7510301V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "PHIL1101", "POLI1102", "PRG1101", "DSA2301", "CIRC1101", "ELEC1201", "POWE2101", "CONT2201", "GRID3302", "HVOL3303"]
+    },
+    {
+      "maNganh": "7510302V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "PRG1101", "CIRC1101", "ELEC1201", "DIGL2202", "EMBD3301", "SIGN2301", "VLSI3302"]
+    },
+    {
+      "maNganh": "7510303V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "CIRC1101", "ELEC1201", "POWE2101", "RENE3301", "SOLR3302", "WIND3303"]
+    },
+    {
+      "maNganh": "7520207V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "PHIL1101", "PRG1101", "DSA2301", "CIRC1101", "ELEC1201", "CONT2201", "PLCS3301", "ROBO3301", "SENS3302", "SCAD3303"]
+    },
+    {
+      "maNganh": "7520103V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "PHIL1101", "POLI1102", "MECH2201", "CADC2202", "THER2203", "MFG3301", "MATL2101", "CNC3302"]
+    },
+    {
+      "maNganh": "7520203V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "PRG1101", "CIRC1101", "CONT2201", "MECH2201", "ROBO3301", "ACTU3301", "KINE3302"]
+    },
+    {
+      "maNganh": "7520130V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "MECH2201", "THER2203", "AUTO3301", "ENGN3302", "DIAG3303", "EVEH3304"]
+    },
+    {
+      "maNganh": "7520115V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "THER2203", "FLUI2204", "HVAC3301", "REFR3302", "CRYO3303"]
+    },
+    {
+      "maNganh": "7520120V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "MECH2201", "MATL2101", "WELD3301", "FABR3302", "QCTL3303"]
+    },
+    {
+      "maNganh": "7520212V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "CIRC1101", "SENS3302", "BMED3301", "IMAG3302", "BIOS3303"]
+    },
+    {
+      "maNganh": "7580201V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "PHIL1101", "STRC2201", "CONC2202", "GEOT2301", "CIVL3301", "BRDG3302"]
+    },
+    {
+      "maNganh": "7580205V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "STRC2201", "CONC2202", "CNST3301", "PROJ3302", "COST3303"]
+    },
+    {
+      "maNganh": "7580101V",
+      "maMonList": ["MATH1301", "ENGL1101", "ARCH1101", "DESG2201", "URBN3301", "INTE3302"]
+    },
+    {
+      "maNganh": "7510401V",
+      "maMonList": ["MATH1301", "PHYS1102", "ENGL1101", "CHEM1101", "ORGC2201", "PROC3301", "REAC3302", "SEPR3303"]
+    },
+    {
+      "maNganh": "7540101V",
+      "maMonList": ["MATH1301", "ENGL1101", "CHEM1101", "MICR2201", "FOOD3301", "SAFE3302", "PRES3303"]
+    },
+    {
+      "maNganh": "7510406V",
+      "maMonList": ["MATH1301", "ENGL1101", "CHEM1101", "MATL2101", "POLY3301", "COMP3304", "SURF3302"]
+    },
+    {
+      "maNganh": "7850101V",
+      "maMonList": ["MATH1301", "ENGL1101", "CHEM1101", "ECOL2201", "ENVR3301", "WAST3302", "MONI3303"]
+    },
+    {
+      "maNganh": "7340101V",
+      "maMonList": ["MATH1301", "ENGL1101", "PHIL1101", "POLI1102", "ECON1101", "MGMT2101", "MKTG2201", "FINC2301", "STRT3302"]
+    },
+    {
+      "maNganh": "7340120V",
+      "maMonList": ["MATH1301", "ENGL1101", "ECON1101", "MGMT2101", "IBIZ3301", "TRAD3302", "CUST3303"]
+    },
+    {
+      "maNganh": "7340301V",
+      "maMonList": ["MATH1301", "ENGL1101", "ECON1101", "ACCT1101", "AUDT3301", "FINC2301", "TAXS3302"]
+    },
+    {
+      "maNganh": "7340201V",
+      "maMonList": ["MATH1301", "ENGL1101", "ECON1101", "FINC2301", "BANK3301", "INVS3302", "RISK3303"]
+    },
+    {
+      "maNganh": "7510605V",
+      "maMonList": ["MATH1301", "ENGL1101", "ECON1101", "MGMT2101", "LOGI3301", "SCMN3302", "WARE3303"]
+    },
+    {
+      "maNganh": "7220201V",
+      "maMonList": ["ENGL1101", "PHIL1101", "POLI1102", "LING1101", "TRAN2201", "INTR3301", "ACDM3302"]
+    },
+    {
+      "maNganh": "7210404V",
+      "maMonList": ["ENGL1101", "PRNT1101", "TYPO2201", "PACK3301", "PREP3302"]
+    },
+    {
+      "maNganh": "7320104V",
+      "maMonList": ["ENGL1101", "PHIL1101", "COMM1101", "MDIA2201", "PRDN3301", "DIGM3302"]
+    },
+    {
+      "maNganh": "7210402V",
+      "maMonList": ["ENGL1101", "DRAW1101", "FASH2201", "PATT3301", "TEXT3302"]
+    },
+    {
+      "maNganh": "7810103V",
+      "maMonList": ["ENGL1101", "TOUR1101", "HOSP2201", "EVNT3301", "GUID3302"]
+    },
+    {
+      "maNganh": "7140201V",
+      "maMonList": ["MATH1301", "ENGL1101", "PHIL1101", "POLI1102", "PEDG2201", "TCHE3301", "CURM3302"]
+    },
+    {
+      "maNganh": "7140231V",
+      "maMonList": ["MATH1301", "ENGL1101", "PHIL1101", "POLI1102", "PEDG2201", "TVET3301", "LABM3302"]
     }
   ]
 }
