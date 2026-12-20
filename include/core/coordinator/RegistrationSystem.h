@@ -82,6 +82,13 @@ public:
     // Truy cập kho dữ liệu gốc, nhật ký và cấu hình hook kiểm thử
     CourseStore& courseStore();
     const CourseStore& courseStore() const;
+    const StudentStore& studentStore() const;
+    const CurriculumStore& curriculumStore() const;
+    const CourseRangeIndex& rangeIndex() const;
+    const PrefixSearch& prefixSearch() const;
+    const EligibilityChecker& eligibilityChecker() const;
+    EquivalenceManager& equivalenceManager();
+    const OverloadManager& overloadManager() const;
     OperationLog& operationLog();
     const OperationLog& operationLog() const;
     void setHooks(CoreHooks hooks);

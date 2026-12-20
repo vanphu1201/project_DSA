@@ -77,6 +77,34 @@ const CourseStore& RegistrationSystem::courseStore() const {
     return courseStore_;
 }
 
+const StudentStore& RegistrationSystem::studentStore() const {
+    return studentStore_;
+}
+
+const CurriculumStore& RegistrationSystem::curriculumStore() const {
+    return curriculumStore_;
+}
+
+const CourseRangeIndex& RegistrationSystem::rangeIndex() const {
+    return rangeIndex_;
+}
+
+const PrefixSearch& RegistrationSystem::prefixSearch() const {
+    return prefixSearch_;
+}
+
+const EligibilityChecker& RegistrationSystem::eligibilityChecker() const {
+    return eligibilityChecker_;
+}
+
+EquivalenceManager& RegistrationSystem::equivalenceManager() {
+    return equivalenceManager_;
+}
+
+const OverloadManager& RegistrationSystem::overloadManager() const {
+    return overloadManager_;
+}
+
 OperationLog& RegistrationSystem::operationLog() {
     return operationLog_;
 }
