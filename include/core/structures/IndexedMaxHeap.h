@@ -17,6 +17,7 @@ public:
     bool empty() const;
     std::size_t size() const;
     std::vector<std::pair<std::string, std::size_t>> snapshot() const;
+    void buildHeap(const std::vector<std::pair<std::string, std::size_t>>& entries);
 
 private:
     struct HeapNode {

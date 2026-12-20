@@ -53,4 +53,9 @@ std::vector<std::pair<std::string, std::size_t>> OverloadManager::getActiveWaitl
     return result;
 }
 
+void OverloadManager::buildHeap(
+    const std::vector<std::pair<std::string, std::size_t>>& entries) {
+    heap_.buildHeap(entries);
+}
+
 }  // namespace dsa

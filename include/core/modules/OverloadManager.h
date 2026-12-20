@@ -15,7 +15,7 @@ class OverloadManager {
 public:
     OverloadManager() = default;
     ~OverloadManager() = default;
-
+    void buildHeap(const std::vector<std::pair<std::string, std::size_t>>& entries);
     std::string getMostOverloaded() const;
     void upsertOrUpdate(const std::string& maLop, std::size_t waitlistSize);
     bool removeClass(const std::string& maLop);

@@ -153,5 +153,59 @@ namespace dsa {
     }
     return out;
 }
+void IndexedMaxHeap::buildHeap(
+    const std::vector<std::pair<std::string, std::size_t>>& entries) {
+    heap_.clear();
+    indexMap_.clear();
 
+    if (entries.empty()) {
+        return;
+    }
+
+    heap_.reserve(entries.size());
+    indexMap_.reserve(entries.size());
+
+    for (const auto& [maLop, waitlistSize] : entries) {
+        if (maLop.empty()) {
+            continue;
+        }
+
+        int* existing = indexMap_.findValue(maLop);
+        if (existing != nullptr) {
+            if (waitlistSize == 0) {
+                const int idx = *existing;
+                const int lastIdx = static_cast<int>(heap_.size()) - 1;
+                if (idx != lastIdx) {
+                    swapNodes(idx, lastIdx);
+                }
+                heap_[lastIdx].idxPtr = nullptr;
+                heap_.pop_back();
+                indexMap_.remove(maLop);
+            } else {
+                heap_[*existing].waitlistSize = waitlistSize;
+            }
+            continue;
+        }
+
+        if (waitlistSize == 0) {
+            continue;
+        }
+
+        const int newIdx = static_cast<int>(heap_.size());
+        if (!indexMap_.insert(maLop, newIdx)) {
+            continue;
+        }
+        int* ptr = indexMap_.findValue(maLop);
+        if (ptr == nullptr) {
+            continue;
+        }
+        heap_.push_back(HeapNode{maLop, waitlistSize, ptr});
+    }
+
+    // Floyd Build-Heap: O(M), gọi swapNodes nên idxPtr luôn đồng bộ
+    const int n = static_cast<int>(heap_.size());
+    for (int i = n / 2 - 1; i >= 0; --i) {
+        siftDown(i);
+    }
+}
 }  // namespace dsa
