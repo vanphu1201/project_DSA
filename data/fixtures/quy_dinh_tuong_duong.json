@@ -1,12 +1,12 @@
-{
+﻿{
   "equivalences": [
     {
-      "maMonA": "IT1001",
-      "maMonB": "CS1001"
+      "maMonA": "DSA2301",
+      "maMonB": "DBSY2302"
     },
     {
-      "maMonA": "CS1001",
-      "maMonB": "CE1001"
+      "maMonA": "DBSY2302",
+      "maMonB": "PRG1101"
     }
   ]
 }
