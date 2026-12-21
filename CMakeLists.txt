@@ -79,6 +79,16 @@ add_executable(benchmark_mc2b
 )
 target_link_libraries(benchmark_mc2b PRIVATE course_registration_core)
 
+add_executable(benchmark_yc5
+    benchmark/benchmark_yc5.cpp
+)
+target_link_libraries(benchmark_yc5 PRIVATE course_registration_core)
+
+add_executable(benchmark_trie
+    benchmark/benchmark_trie.cpp
+)
+target_link_libraries(benchmark_trie PRIVATE course_registration_core)
+
 enable_testing()
 
 add_executable(test_unit_smoke
@@ -165,12 +175,20 @@ add_executable(test_bulk_loader
 target_link_libraries(test_bulk_loader PRIVATE course_registration_core)
 add_test(NAME BulkLoaderUnitTest COMMAND test_bulk_loader)
 
-add_executable(benchmark_yc5
-    benchmark/benchmark_yc5.cpp
-)
-target_link_libraries(benchmark_yc5 PRIVATE course_registration_core)
 add_executable(test_persistence_roundtrip
     tests/integration/test_persistence_roundtrip.cpp
 )
 target_link_libraries(test_persistence_roundtrip PRIVATE course_registration_core)
 add_test(NAME PersistenceRoundtripIntegrationTest COMMAND test_persistence_roundtrip)
+
+add_executable(test_tuong_modules
+    tests/unit/test_tuong_modules.cpp
+)
+target_link_libraries(test_tuong_modules PRIVATE course_registration_core)
+add_test(NAME TuongModulesUnitTest COMMAND test_tuong_modules)
+
+add_executable(test_trie
+    tests/unit/test_trie.cpp
+)
+target_link_libraries(test_trie PRIVATE course_registration_core)
+add_test(NAME TrieUnitTest COMMAND test_trie)
