@@ -2,5 +2,5 @@ member,module,file,status
 "Tran Van Phu","MC1 (HashTable vs Linear)","benchmark/mc1_results.csv","Da nap 2 dong (mau: 10000,10000,20261219,8017,2.372,2.272,0.374,37.420,74.175,7417.460,198.222)"
 "Cao Chi Tuong","MC2a (BST/map vs Linear+Sort)","benchmark/mc2a_results.csv","Da nap 10 dong (mau: 10000,200,20261219,1 ma mon (start==end),200,1000,5.000,7.555,34.522,0.363,1.815,95.101)"
 "Nguyen Xuan Dong","MC2b (IndexedMaxHeap)","benchmark/mc2b_results.csv","Da nap 2 dong (mau: 10000,10000,20261219,5049,4689,262,1.531,105.354,10535.360,1.006,100.560,104.767,9792,IT126.L9126)"
-"Tran Thanh Cong","YC3 (Trie vs Linear)","benchmark/yc3_results.csv","Da nap 2 dong (mau: 10000,10000,10,24.565,14.402,720.832,37981)"
+"Tran Thanh Cong","YC3 (Trie vs Linear)","benchmark/yc3_results.csv","Da nap 2 dong (mau: 10000,10000,10,16.174,11.088,448.316,37981)"
 "Tran Gia Huy","YC5 (Union-Find DSU)","benchmark/yc5_results.csv","Da nap 2 dong (mau: 10000,7500,2500,3.704,100000,12.844,128.443,75000,10000,1.156,40000)"
